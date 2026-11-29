@@ -1,0 +1,1103 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2.5</float>
+      <float name="ClockTime">14.5</float>
+      <bool name="GlobalShadows">true</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[local Config = {}
+
+Config.STAGES = 40
+Config.SEED = 2026
+
+-- Paste the IDs from the Creator Dashboard here (0 = hidden in game)
+Config.SKIP_PRODUCT_ID = 0
+Config.PASSES = {
+	VIP = 0,
+	RAINBOW = 0,
+}
+
+Config.VIP_SPEED = 20
+Config.NORMAL_SPEED = 16
+
+Config.TRAILS = {
+	{ id = "None", colors = {}, need = "Default" },
+	{ id = "White", colors = { Color3.fromRGB(255, 255, 255) }, stage = 5 },
+	{ id = "Ocean", colors = { Color3.fromRGB(0, 187, 249), Color3.fromRGB(25, 80, 200) }, stage = 10 },
+	{ id = "Lime", colors = { Color3.fromRGB(180, 255, 60), Color3.fromRGB(40, 200, 90) }, stage = 20 },
+	{ id = "Fire", colors = { Color3.fromRGB(255, 220, 60), Color3.fromRGB(255, 90, 20), Color3.fromRGB(200, 20, 20) }, stage = 30 },
+	{ id = "Galaxy", colors = { Color3.fromRGB(120, 60, 255), Color3.fromRGB(255, 80, 200), Color3.fromRGB(40, 20, 120) }, wins = 1 },
+	{ id = "Gold", colors = { Color3.fromRGB(255, 230, 120), Color3.fromRGB(230, 170, 30) }, pass = "VIP" },
+	{
+		id = "Rainbow",
+		colors = {
+			Color3.fromRGB(255, 60, 60),
+			Color3.fromRGB(255, 170, 40),
+			Color3.fromRGB(255, 240, 60),
+			Color3.fromRGB(60, 220, 90),
+			Color3.fromRGB(40, 150, 255),
+			Color3.fromRGB(170, 70, 255),
+		},
+		pass = "RAINBOW",
+	},
+}
+
+Config.PASS_INFO = {
+	VIP = { title = "VIP", text = "Gold trail, VIP tag and +25% speed" },
+	RAINBOW = { title = "Rainbow Trail", text = "Leave a rainbow behind you" },
+}
+
+function Config.requirementText(t)
+	if t.stage then
+		return "Reach stage " .. t.stage
+	elseif t.wins then
+		return "Finish the obby once"
+	elseif t.pass then
+		return (Config.PASS_INFO[t.pass] and Config.PASS_INFO[t.pass].title or t.pass) .. " pass"
+	end
+	return ""
+end
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="4">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="5">
+      <Properties>
+        <string name="Name">Main</string>
+        <token name="RunContext">0</token>
+        <string name="Source"><![CDATA[local CollectionService = game:GetService("CollectionService")
+local DataStoreService = game:GetService("DataStoreService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local Stages = require(script.Parent:WaitForChild("Stages"))
+
+Players.RespawnTime = 1.5
+
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = ReplicatedStorage
+local function remote(className: string, name: string)
+	local r = Instance.new(className)
+	r.Name = name
+	r.Parent = remotes
+	return r
+end
+local Notify = remote("RemoteEvent", "Notify") :: RemoteEvent
+local StateChanged = remote("RemoteEvent", "StateChanged") :: RemoteEvent
+local SetTrail = remote("RemoteEvent", "SetTrail") :: RemoteEvent
+local Respawn = remote("RemoteEvent", "Respawn") :: RemoteEvent
+local GetState = remote("RemoteFunction", "GetState") :: RemoteFunction
+
+local pads, winPad = Stages.build(Config.STAGES, Config.SEED)
+
+local store
+pcall(function()
+	store = DataStoreService:GetDataStore("MegaColorObby_v1")
+end)
+
+type Data = { stage: number, best: number, wins: number, trail: string }
+local data: { [Player]: Data } = {}
+local owns: { [Player]: { [string]: boolean } } = {}
+local loaded: { [Player]: boolean } = {}
+
+local trailById = {}
+for _, t in Config.TRAILS do
+	trailById[t.id] = t
+end
+
+local function unlocked(plr: Player, t): boolean
+	local d = data[plr]
+	if not d then
+		return false
+	end
+	if t.stage then
+		return d.best >= t.stage or d.wins > 0
+	elseif t.wins then
+		return d.wins >= t.wins
+	elseif t.pass then
+		return owns[plr] ~= nil and owns[plr][t.pass] == true
+	end
+	return true
+end
+
+local function state(plr: Player)
+	local d = data[plr]
+	local list = {}
+	for _, t in Config.TRAILS do
+		list[t.id] = unlocked(plr, t)
+	end
+	return {
+		stage = d and d.stage or 0,
+		wins = d and d.wins or 0,
+		trail = d and d.trail or "None",
+		unlocked = list,
+		owns = owns[plr] or {},
+	}
+end
+
+local function push(plr: Player)
+	StateChanged:FireClient(plr, state(plr))
+end
+
+local function save(plr: Player)
+	local d = data[plr]
+	if not (store and d and loaded[plr]) then
+		return
+	end
+	pcall(function()
+		store:SetAsync("u" .. plr.UserId, d)
+	end)
+end
+
+local function applyCharacter(plr: Player)
+	local char = plr.Character
+	local d = data[plr]
+	if not (char and d) then
+		return
+	end
+	local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not (hrp and hum) then
+		return
+	end
+
+	local vip = owns[plr] and owns[plr].VIP
+	hum.WalkSpeed = vip and Config.VIP_SPEED or Config.NORMAL_SPEED
+
+	local head = char:FindFirstChild("Head")
+	if head and vip and not head:FindFirstChild("VipTag") then
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "VipTag"
+		bb.Size = UDim2.fromOffset(80, 28)
+		bb.StudsOffset = Vector3.new(0, 2.2, 0)
+		bb.Parent = head
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundTransparency = 1
+		t.Text = "⭐ VIP"
+		t.TextScaled = true
+		t.Font = Enum.Font.FredokaOne
+		t.TextColor3 = Color3.fromRGB(255, 215, 60)
+		t.Parent = bb
+		local s = Instance.new("UIStroke")
+		s.Thickness = 2
+		s.Parent = t
+	end
+
+	for _, name in { "ObbyTrail", "TrailA0", "TrailA1" } do
+		local old = hrp:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	local def = trailById[d.trail]
+	if def and #def.colors > 0 and unlocked(plr, def) then
+		local a0 = Instance.new("Attachment")
+		a0.Name = "TrailA0"
+		a0.Position = Vector3.new(0, 0.9, 0)
+		a0.Parent = hrp
+		local a1 = Instance.new("Attachment")
+		a1.Name = "TrailA1"
+		a1.Position = Vector3.new(0, -0.9, 0)
+		a1.Parent = hrp
+		local trail = Instance.new("Trail")
+		trail.Name = "ObbyTrail"
+		trail.Attachment0 = a0
+		trail.Attachment1 = a1
+		trail.Lifetime = 0.7
+		trail.LightEmission = 0.7
+		trail.Transparency = NumberSequence.new(0.1, 1)
+		if #def.colors == 1 then
+			trail.Color = ColorSequence.new(def.colors[1])
+		else
+			local kps = {}
+			for i, c in def.colors do
+				table.insert(kps, ColorSequenceKeypoint.new((i - 1) / (#def.colors - 1), c))
+			end
+			trail.Color = ColorSequence.new(kps)
+		end
+		trail.Parent = hrp
+	end
+end
+
+local function spawnAt(plr: Player)
+	local char = plr.Character
+	local d = data[plr]
+	if not char then
+		return
+	end
+	local pad = pads[d and d.stage or 0] or pads[0]
+	local pos = pad.Position + Vector3.new(0, 4, 0)
+	char:PivotTo(CFrame.lookAt(pos, pos + Vector3.zAxis))
+end
+
+local function setStage(plr: Player, s: number)
+	local d = data[plr]
+	local before = {}
+	for _, t in Config.TRAILS do
+		before[t.id] = unlocked(plr, t)
+	end
+	d.stage = s
+	d.best = math.max(d.best, s)
+	local ls = plr:FindFirstChild("leaderstats")
+	if ls then
+		(ls:FindFirstChild("Stage") :: IntValue).Value = s
+	end
+	for _, t in Config.TRAILS do
+		if unlocked(plr, t) and not before[t.id] then
+			Notify:FireClient(plr, "New trail unlocked: " .. t.id .. "!", "trail")
+		end
+	end
+	push(plr)
+end
+
+local function onPlayer(plr: Player)
+	local d: Data = { stage = 0, best = 0, wins = 0, trail = "None" }
+	if store then
+		local ok, saved = pcall(function()
+			return store:GetAsync("u" .. plr.UserId)
+		end)
+		if ok and type(saved) == "table" then
+			d.stage = math.clamp(tonumber(saved.stage) or 0, 0, Config.STAGES)
+			d.best = math.clamp(tonumber(saved.best) or d.stage, 0, Config.STAGES)
+			d.wins = tonumber(saved.wins) or 0
+			d.trail = trailById[saved.trail] and saved.trail or "None"
+		end
+		loaded[plr] = ok
+	end
+	data[plr] = d
+
+	local o = {}
+	for key, id in Config.PASSES do
+		if id > 0 then
+			local ok, has = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(plr.UserId, id)
+			end)
+			o[key] = ok and has
+		end
+	end
+	owns[plr] = o
+
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local st = Instance.new("IntValue")
+	st.Name = "Stage"
+	st.Value = d.stage
+	st.Parent = ls
+	local w = Instance.new("IntValue")
+	w.Name = "Wins"
+	w.Value = d.wins
+	w.Parent = ls
+	ls.Parent = plr
+
+	plr.CharacterAdded:Connect(function(char)
+		char:WaitForChild("HumanoidRootPart", 10)
+		char:WaitForChild("Humanoid", 10)
+		task.wait(0.1)
+		spawnAt(plr)
+		applyCharacter(plr)
+	end)
+	if plr.Character then
+		spawnAt(plr)
+		applyCharacter(plr)
+	end
+	push(plr)
+end
+
+Players.PlayerAdded:Connect(onPlayer)
+for _, plr in Players:GetPlayers() do
+	task.spawn(onPlayer, plr)
+end
+
+Players.PlayerRemoving:Connect(function(plr)
+	save(plr)
+	data[plr] = nil
+	owns[plr] = nil
+	loaded[plr] = nil
+end)
+
+game:BindToClose(function()
+	for _, plr in Players:GetPlayers() do
+		save(plr)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(90)
+		for _, plr in Players:GetPlayers() do
+			save(plr)
+		end
+	end
+end)
+
+-- Falling into the void sends you back to your checkpoint.
+task.spawn(function()
+	while true do
+		task.wait(0.4)
+		for plr, d in data do
+			local char = plr.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local pad = pads[d.stage]
+			if hrp and hum and hum.Health > 0 and pad and hrp.Position.Y < pad.Position.Y - 30 then
+				hum.Health = 0
+			end
+		end
+	end
+end)
+
+local function hookKill(p: BasePart)
+	p.Touched:Connect(function(hit)
+		local hum = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 then
+			hum.Health = 0
+		end
+	end)
+end
+for _, p in CollectionService:GetTagged("Kill") do
+	hookKill(p)
+end
+CollectionService:GetInstanceAddedSignal("Kill"):Connect(hookKill)
+
+for _, pad in CollectionService:GetTagged("Checkpoint") do
+	pad.Touched:Connect(function(hit)
+		local plr = Players:GetPlayerFromCharacter(hit.Parent)
+		local d = plr and data[plr]
+		local hum = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
+		if not (plr and d and hum and hum.Health > 0) then
+			return
+		end
+		local s = pad:GetAttribute("Stage")
+		if s == d.stage + 1 then
+			setStage(plr, s)
+			Notify:FireClient(plr, s == Config.STAGES and "Last stage! Reach the gold platform!" or ("Stage " .. s .. "!"), "stage")
+		end
+	end)
+end
+
+local winning: { [Player]: boolean } = {}
+winPad.Touched:Connect(function(hit)
+	local plr = Players:GetPlayerFromCharacter(hit.Parent)
+	local d = plr and data[plr]
+	if not (plr and d) or d.stage < Config.STAGES or winning[plr] then
+		return
+	end
+	winning[plr] = true
+	d.wins += 1
+	local ls = plr:FindFirstChild("leaderstats")
+	if ls then
+		(ls:FindFirstChild("Wins") :: IntValue).Value = d.wins
+	end
+	Notify:FireClient(plr, "YOU WIN! 🏆 Total wins: " .. d.wins, "win")
+	setStage(plr, 0)
+	save(plr)
+	task.delay(3, function()
+		winning[plr] = nil
+		if plr.Parent then
+			spawnAt(plr)
+		end
+	end)
+end)
+
+SetTrail.OnServerEvent:Connect(function(plr, id)
+	local d = data[plr]
+	local def = type(id) == "string" and trailById[id]
+	if d and def and unlocked(plr, def) then
+		d.trail = id
+		applyCharacter(plr)
+		push(plr)
+	end
+end)
+
+local lastRespawn: { [Player]: number } = {}
+Respawn.OnServerEvent:Connect(function(plr)
+	if os.clock() - (lastRespawn[plr] or 0) < 2 then
+		return
+	end
+	lastRespawn[plr] = os.clock()
+	spawnAt(plr)
+end)
+
+GetState.OnServerInvoke = function(plr)
+	while not data[plr] and plr.Parent do
+		task.wait(0.2)
+	end
+	return state(plr)
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(plr, passId, bought)
+	if not bought then
+		return
+	end
+	for key, id in Config.PASSES do
+		if id == passId and owns[plr] then
+			owns[plr][key] = true
+			local info = Config.PASS_INFO[key]
+			Notify:FireClient(plr, "Thanks! " .. (info and info.title or key) .. " unlocked", "win")
+			if key == "RAINBOW" then
+				data[plr].trail = "Rainbow"
+			elseif key == "VIP" and data[plr].trail == "None" then
+				data[plr].trail = "Gold"
+			end
+			applyCharacter(plr)
+			push(plr)
+		end
+	end
+end)
+
+MarketplaceService.ProcessReceipt = function(info)
+	local plr = Players:GetPlayerByUserId(info.PlayerId)
+	local d = plr and data[plr]
+	if not (plr and d) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if info.ProductId == Config.SKIP_PRODUCT_ID then
+		if d.stage < Config.STAGES then
+			setStage(plr, d.stage + 1)
+		end
+		spawnAt(plr)
+		save(plr)
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="6">
+      <Properties>
+        <string name="Name">Stages</string>
+        <string name="Source"><![CDATA[local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Stages = {}
+
+local PALETTE = {
+	Color3.fromRGB(255, 89, 94),
+	Color3.fromRGB(255, 146, 76),
+	Color3.fromRGB(255, 202, 58),
+	Color3.fromRGB(138, 201, 38),
+	Color3.fromRGB(25, 130, 196),
+	Color3.fromRGB(106, 76, 147),
+	Color3.fromRGB(0, 187, 249),
+	Color3.fromRGB(241, 91, 181),
+}
+local KILL_COLOR = Color3.fromRGB(255, 30, 30)
+local PAD = 12
+
+local folder: Folder
+local movers = {}
+local movingKill = {}
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	for k, v in props do
+		if k ~= "Parent" then
+			(p :: any)[k] = v
+		end
+	end
+	p.Parent = props.Parent or folder
+	return p
+end
+
+local function kill(props)
+	props.Color = KILL_COLOR
+	props.Material = Enum.Material.Neon
+	local p = part(props)
+	CollectionService:AddTag(p, "Kill")
+	return p
+end
+
+local function label(p: BasePart, text: string, color: Color3)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(220, 60)
+	bb.StudsOffset = Vector3.new(0, 6, 0)
+	bb.MaxDistance = 90
+	bb.Adornee = p
+	bb.Parent = p
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = text
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.TextColor3 = color
+	t.Parent = bb
+	local s = Instance.new("UIStroke")
+	s.Thickness = 3
+	s.Color = Color3.new(0, 0, 0)
+	s.Parent = t
+end
+
+-- Each builder receives the front edge of the previous pad (top surface) and
+-- returns the point where the next pad's back edge must start.
+
+local function jumps(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local p = s
+	local size = 5 - 1.5 * d
+	for _ = 1, 5 + math.floor(d * 3) do
+		local gap = 3 + 2 * d + rng:NextNumber()
+		local dy = rng:NextNumber(-1, 1.5)
+		local dx = math.clamp(p.X + rng:NextNumber(-2, 2), s.X - 6, s.X + 6) - p.X
+		local center = p + Vector3.new(dx, dy - 0.5, gap + size / 2)
+		part({ Size = Vector3.new(size, 1, size), Position = center, Color = c })
+		p = Vector3.new(center.X, center.Y + 0.5, center.Z + size / 2)
+	end
+	return Vector3.new(s.X, p.Y, p.Z + 3.5)
+end
+
+local function lava(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local w = 4 - 1.2 * d
+	local z = 4
+	local side = 1
+	for _ = 1, 6 + math.floor(d * 3) do
+		part({
+			Size = Vector3.new(w, 1, w),
+			Position = s + Vector3.new(side * rng:NextNumber(1, 2.5), 0.5, z),
+			Color = c,
+		})
+		side = -side
+		z += 5 + d
+	end
+	local len = z - (5 + d) + w / 2 + 3.5
+	kill({ Size = Vector3.new(PAD, 1, len), Position = s + Vector3.new(0, -0.5, len / 2) })
+	return s + Vector3.new(0, 0, len)
+end
+
+local function sliders(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local z = 0
+	for i = 1, 4 do
+		z += 4 + d + 3
+		local origin = CFrame.new(s + Vector3.new(0, -0.5, z))
+		local p = part({ Size = Vector3.new(6, 1, 6), CFrame = origin, Color = c, Material = Enum.Material.Neon })
+		table.insert(movers, {
+			kind = "slide",
+			part = p,
+			origin = origin,
+			axis = Vector3.xAxis,
+			amp = 7,
+			speed = 1 + d * 1.2,
+			phase = i * 1.3 + rng:NextNumber(),
+		})
+		z += 3
+	end
+	return s + Vector3.new(0, 0, z + 4)
+end
+
+local function spinners(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local len = 40
+	part({ Size = Vector3.new(PAD - 2, 1, len), Position = s + Vector3.new(0, -0.5, len / 2), Color = c })
+	for i = 1, 2 + math.floor(d * 2) do
+		local origin = CFrame.new(s + Vector3.new(0, 1.6, i * len / (3 + math.floor(d * 2))))
+		local bar = part({
+			Size = Vector3.new(PAD - 1, 1, 1),
+			CFrame = origin,
+			Color = KILL_COLOR,
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+		})
+		table.insert(movingKill, bar)
+		table.insert(movers, {
+			kind = "spin",
+			part = bar,
+			origin = origin,
+			speed = (1.5 + d * 1.5) * (i % 2 == 0 and -1 or 1),
+			phase = rng:NextNumber() * math.pi,
+		})
+	end
+	return s + Vector3.new(0, 0, len)
+end
+
+local function vanish(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local p = s
+	for _ = 1, 6 do
+		local center = p + Vector3.new(rng:NextNumber(-2.5, 2.5), -0.5, 3 + 2 + d)
+		local tile = part({ Size = Vector3.new(4, 1, 4), Position = center, Color = c, Material = Enum.Material.Glass })
+		local busy = false
+		tile.Touched:Connect(function(hit)
+			if busy or not hit.Parent or not hit.Parent:FindFirstChildOfClass("Humanoid") then
+				return
+			end
+			busy = true
+			task.delay(0.5 - 0.2 * d, function()
+				tile.Transparency = 0.85
+				tile.CanCollide = false
+				task.delay(2, function()
+					tile.Transparency = 0
+					tile.CanCollide = true
+					busy = false
+				end)
+			end)
+		end)
+		p = Vector3.new(center.X, s.Y, center.Z + 2)
+	end
+	return Vector3.new(s.X, s.Y, p.Z + 3.5)
+end
+
+local function climb(s: Vector3, d: number, c: Color3, _rng: Random): Vector3
+	local h = 16 + math.floor(d * 10)
+	local truss = Instance.new("TrussPart")
+	truss.Anchored = true
+	truss.Size = Vector3.new(2, h, 2)
+	truss.Position = s + Vector3.new(0, h / 2, 3)
+	truss.Color = c
+	truss.Parent = folder
+	part({ Size = Vector3.new(8, 1, 8), Position = s + Vector3.new(0, h - 0.5, 8), Color = c })
+	return s + Vector3.new(0, h, 15)
+end
+
+local function beams(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local p = s
+	local w = 1.6 - 0.6 * d
+	for i = 1, 3 do
+		local len = 12 + 4 * d
+		local dx = (i % 2 == 0 and 1 or -1) * rng:NextNumber(2, 4)
+		local a = p + Vector3.new(0, -0.5, 0)
+		local b = Vector3.new(s.X + dx, p.Y - 0.5, p.Z + len)
+		part({
+			Size = Vector3.new(w, 1, (b - a).Magnitude),
+			CFrame = CFrame.lookAt((a + b) / 2, b),
+			Color = c,
+		})
+		part({ Size = Vector3.new(3, 1, 3), Position = b + Vector3.new(0, 0, 1.5), Color = c })
+		p = Vector3.new(b.X, p.Y, b.Z + 3)
+	end
+	return Vector3.new(s.X, p.Y, p.Z + 3)
+end
+
+local function conveyor(s: Vector3, d: number, c: Color3, rng: Random): Vector3
+	local len = 44
+	local belt = part({
+		Size = Vector3.new(PAD - 2, 1, len),
+		Position = s + Vector3.new(0, -0.5, len / 2),
+		Color = c:Lerp(Color3.new(0, 0, 0), 0.35),
+		Material = Enum.Material.DiamondPlate,
+	})
+	belt.AssemblyLinearVelocity = Vector3.new(0, 0, -(7 + 6 * d))
+	for i = 1, 3 + math.floor(d * 3) do
+		kill({
+			Size = Vector3.new(3, 2, 1),
+			Position = s + Vector3.new(rng:NextNumber(-3, 3), 1, i * len / (4 + math.floor(d * 3))),
+		})
+	end
+	return s + Vector3.new(0, 0, len)
+end
+
+local EASY = { jumps, lava, beams }
+local ALL = { jumps, lava, sliders, spinners, vanish, climb, beams, conveyor }
+
+function Stages.build(count: number, seed: number)
+	folder = Instance.new("Folder")
+	folder.Name = "Obby"
+	folder.Parent = workspace
+
+	local rng = Random.new(seed)
+	local pads = {}
+
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Anchored = true
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.Size = Vector3.new(16, 1, 16)
+	spawn.Position = Vector3.new(0, 10, 0)
+	spawn.Color = Color3.fromRGB(255, 255, 255)
+	spawn.Material = Enum.Material.SmoothPlastic
+	spawn.TopSurface = Enum.SurfaceType.Smooth
+	spawn.Parent = folder
+	label(spawn, "MEGA COLOR OBBY", Color3.fromRGB(255, 230, 80))
+	pads[0] = spawn
+
+	local front = Vector3.new(0, 10.5, 8)
+	local bag = {}
+	for i = 1, count do
+		local d = (i - 1) / math.max(1, count - 1)
+		local c = PALETTE[(i - 1) % #PALETTE + 1]
+		local builder
+		if i <= 3 then
+			builder = EASY[i]
+		else
+			if #bag == 0 then
+				for _, b in ALL do
+					table.insert(bag, b)
+				end
+			end
+			builder = table.remove(bag, rng:NextInteger(1, #bag))
+		end
+		local back = builder(front, d, c, rng)
+		local pad = part({
+			Name = "Checkpoint" .. i,
+			Size = Vector3.new(PAD, 1, PAD),
+			Position = back + Vector3.new(0, -0.5, PAD / 2),
+			Color = c,
+			Material = Enum.Material.Neon,
+		})
+		pad:SetAttribute("Stage", i)
+		CollectionService:AddTag(pad, "Checkpoint")
+		label(pad, i == count and "FINISH!" or ("Stage " .. i), c:Lerp(Color3.new(1, 1, 1), 0.4))
+		pads[i] = pad
+		front = back + Vector3.new(0, 0, PAD)
+	end
+
+	local win = part({
+		Name = "WinPad",
+		Size = Vector3.new(20, 1, 20),
+		Position = front + Vector3.new(0, -0.5, 14),
+		Color = Color3.fromRGB(255, 205, 40),
+		Material = Enum.Material.Neon,
+	})
+	part({ Size = Vector3.new(4, 1, 6), Position = front + Vector3.new(0, -0.5, 3), Color = Color3.fromRGB(255, 255, 255) })
+	label(win, "🏆 WIN 🏆", Color3.fromRGB(255, 240, 120))
+
+	RunService.Heartbeat:Connect(function()
+		local t = os.clock()
+		for _, m in movers do
+			if m.kind == "slide" then
+				local a = t * m.speed + m.phase
+				m.part.CFrame = m.origin + m.axis * (math.sin(a) * m.amp)
+				m.part.AssemblyLinearVelocity = m.axis * (math.cos(a) * m.amp * m.speed)
+			else
+				m.part.CFrame = m.origin * CFrame.Angles(0, t * m.speed + m.phase, 0)
+			end
+		end
+	end)
+
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	task.spawn(function()
+		while true do
+			task.wait(0.1)
+			local chars = {}
+			for _, plr in Players:GetPlayers() do
+				if plr.Character then
+					table.insert(chars, plr.Character)
+				end
+			end
+			if #chars > 0 then
+				params.FilterDescendantsInstances = chars
+				for _, bar in movingKill do
+					for _, hit in workspace:GetPartsInPart(bar, params) do
+						local hum = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
+						if hum and hum.Health > 0 then
+							hum.Health = 0
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	return pads, win
+end
+
+return Stages
+]]></string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="7">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="8">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="9">
+        <Properties>
+          <string name="Name">UI</string>
+          <string name="Source"><![CDATA[local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local player = Players.LocalPlayer
+
+local FONT = Enum.Font.FredokaOne
+local state = remotes:WaitForChild("GetState"):InvokeServer()
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ObbyUI"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function corner(p, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r or 14)
+	c.Parent = p
+end
+local function stroke(p, t)
+	local s = Instance.new("UIStroke")
+	s.Thickness = t or 2.5
+	s.Color = Color3.new(0, 0, 0)
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	s.Parent = p
+end
+local function text(parent, props)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Font = FONT
+	l.TextScaled = true
+	l.TextColor3 = Color3.new(1, 1, 1)
+	for k, v in props do
+		l[k] = v
+	end
+	stroke(l)
+	l.Parent = parent
+	return l
+end
+local function button(parent, label, color, onClick)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 0, 52)
+	b.BackgroundColor3 = color
+	b.Font = FONT
+	b.Text = label
+	b.TextScaled = true
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.AutoButtonColor = true
+	corner(b)
+	stroke(b)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.Parent = b
+	b.Activated:Connect(onClick)
+	b.Parent = parent
+	return b
+end
+
+-- Top bar: stage and wins
+local top = Instance.new("Frame")
+top.AnchorPoint = Vector2.new(0.5, 0)
+top.Position = UDim2.new(0.5, 0, 0, 6)
+top.Size = UDim2.fromOffset(300, 74)
+top.BackgroundColor3 = Color3.fromRGB(30, 20, 60)
+top.BackgroundTransparency = 0.25
+corner(top, 18)
+top.Parent = gui
+local stageLabel = text(top, { Size = UDim2.new(1, -20, 0.62, 0), Position = UDim2.fromOffset(10, 4) })
+local winsLabel = text(top, {
+	Size = UDim2.new(1, -20, 0.32, 0),
+	Position = UDim2.new(0, 10, 0.64, 0),
+	TextColor3 = Color3.fromRGB(255, 215, 60),
+})
+
+-- Side buttons
+local side = Instance.new("Frame")
+side.AnchorPoint = Vector2.new(0, 0.5)
+side.Position = UDim2.new(0, 10, 0.5, 0)
+side.Size = UDim2.fromOffset(120, 300)
+side.BackgroundTransparency = 1
+side.Parent = gui
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 10)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = side
+
+local panels = {}
+local function togglePanel(name)
+	for n, p in panels do
+		p.Visible = (n == name) and not p.Visible
+	end
+end
+
+local skipBtn = button(side, "⏭ Skip", Color3.fromRGB(255, 120, 40), function()
+	if Config.SKIP_PRODUCT_ID > 0 then
+		MarketplaceService:PromptProductPurchase(player, Config.SKIP_PRODUCT_ID)
+	end
+end)
+skipBtn.LayoutOrder = 1
+local trailsBtn = button(side, "✨ Trails", Color3.fromRGB(140, 80, 255), function()
+	togglePanel("trails")
+end)
+trailsBtn.LayoutOrder = 2
+local hasPasses = false
+for _, id in Config.PASSES do
+	if id > 0 then
+		hasPasses = true
+	end
+end
+if hasPasses then
+	button(side, "🛒 Shop", Color3.fromRGB(40, 180, 90), function()
+		togglePanel("shop")
+	end).LayoutOrder = 3
+end
+button(side, "↩ Reset", Color3.fromRGB(60, 140, 255), function()
+	remotes.Respawn:FireServer()
+end).LayoutOrder = 4
+
+local function panel(name, title)
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(0.5, 0.52)
+	f.Size = UDim2.new(0.9, 0, 0.7, 0)
+	f.BackgroundColor3 = Color3.fromRGB(30, 20, 60)
+	f.Visible = false
+	corner(f, 20)
+	stroke(f, 3)
+	local c = Instance.new("UISizeConstraint")
+	c.MaxSize = Vector2.new(460, 520)
+	c.Parent = f
+	text(f, { Text = title, Size = UDim2.new(1, -70, 0, 44), Position = UDim2.fromOffset(16, 10) })
+	local close = Instance.new("TextButton")
+	close.Size = UDim2.fromOffset(44, 44)
+	close.Position = UDim2.new(1, -54, 0, 10)
+	close.BackgroundColor3 = Color3.fromRGB(230, 60, 70)
+	close.Text = "X"
+	close.Font = FONT
+	close.TextScaled = true
+	close.TextColor3 = Color3.new(1, 1, 1)
+	corner(close, 10)
+	close.Activated:Connect(function()
+		f.Visible = false
+	end)
+	close.Parent = f
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Position = UDim2.fromOffset(14, 64)
+	scroll.Size = UDim2.new(1, -28, 1, -78)
+	scroll.BackgroundTransparency = 1
+	scroll.ScrollBarThickness = 6
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.CanvasSize = UDim2.new()
+	local l = Instance.new("UIListLayout")
+	l.Padding = UDim.new(0, 8)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Parent = scroll
+	scroll.Parent = f
+	f.Parent = gui
+	panels[name] = f
+	return scroll
+end
+
+local trailsList = panel("trails", "Trails")
+local function renderTrails()
+	for _, ch in trailsList:GetChildren() do
+		if ch:IsA("GuiObject") then
+			ch:Destroy()
+		end
+	end
+	for i, t in Config.TRAILS do
+		local open = state.unlocked[t.id]
+		local selected = state.trail == t.id
+		local label
+		if selected then
+			label = "✔ " .. t.id
+		elseif open then
+			label = t.id
+		else
+			label = "🔒 " .. t.id .. " — " .. Config.requirementText(t)
+		end
+		local col = (#t.colors > 0 and t.colors[1] or Color3.fromRGB(90, 90, 110))
+		if not open then
+			col = col:Lerp(Color3.fromRGB(40, 40, 50), 0.6)
+		end
+		local b = button(trailsList, label, col, function()
+			if open then
+				remotes.SetTrail:FireServer(t.id)
+			elseif t.pass and Config.PASSES[t.pass] > 0 then
+				MarketplaceService:PromptGamePassPurchase(player, Config.PASSES[t.pass])
+			end
+		end)
+		b.LayoutOrder = i
+	end
+end
+
+if hasPasses then
+	local shopList = panel("shop", "Shop")
+	local i = 0
+	for key, id in Config.PASSES do
+		if id > 0 then
+			i += 1
+			local info = Config.PASS_INFO[key]
+			local b = button(shopList, info.title .. " — " .. info.text, Color3.fromRGB(40, 160, 90), function()
+				MarketplaceService:PromptGamePassPurchase(player, id)
+			end)
+			b.Size = UDim2.new(1, 0, 0, 70)
+			b.LayoutOrder = i
+		end
+	end
+end
+
+-- Toasts
+local toast = text(gui, {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 90),
+	Size = UDim2.fromOffset(520, 46),
+	Text = "",
+	TextTransparency = 1,
+})
+toast:FindFirstChildOfClass("UIStroke").Transparency = 1
+local toastId = 0
+local COLORS = {
+	stage = Color3.fromRGB(120, 255, 140),
+	trail = Color3.fromRGB(200, 150, 255),
+	win = Color3.fromRGB(255, 220, 60),
+}
+remotes.Notify.OnClientEvent:Connect(function(msg, kind)
+	toastId += 1
+	local my = toastId
+	toast.Text = msg
+	toast.TextColor3 = COLORS[kind] or Color3.new(1, 1, 1)
+	toast.TextTransparency = 0
+	toast:FindFirstChildOfClass("UIStroke").Transparency = 0
+	toast.Size = UDim2.fromOffset(580, 54)
+	TweenService:Create(toast, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(520, 46) }):Play()
+	task.delay(2.5, function()
+		if my == toastId then
+			TweenService:Create(toast, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+			TweenService:Create(toast:FindFirstChildOfClass("UIStroke"), TweenInfo.new(0.4), { Transparency = 1 }):Play()
+		end
+	end)
+end)
+
+local function render()
+	stageLabel.Text = "Stage " .. state.stage .. " / " .. Config.STAGES
+	winsLabel.Text = "🏆 Wins: " .. state.wins
+	skipBtn.Visible = Config.SKIP_PRODUCT_ID > 0 and state.stage < Config.STAGES
+	renderTrails()
+end
+
+remotes.StateChanged.OnClientEvent:Connect(function(s)
+	state = s
+	render()
+end)
+render()
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

@@ -214,7 +214,7 @@ def boom(d, s):
         P(d, pts, col)
     star(430, 250, 12, (230, 60, 30, 255)); star(320, 180, 12, (255, 150, 30, 255), 0.2); star(200, 110, 10, (255, 230, 80, 255), 0.4)
 
-def runner(d, s):
+def runner(d, s, ola=True):
     for y in (300, 380, 460):
         d.line([(60, y), (260, y)], fill=OL, width=10)
     E(d, (430, 150, 540, 260), (255, 255, 255, 255), 14)
@@ -225,7 +225,7 @@ def runner(d, s):
     # gota de sudor
     P(d, [(570, 160), (590, 200), (570, 215), (550, 200)], (120, 190, 240, 255), 8)
     # ola detrás
-    P(d, [(0, 900), (0, 600), (60, 520), (160, 560), (200, 900)], MOL)
+    if ola: P(d, [(0, 900), (0, 600), (60, 520), (160, 560), (200, 900)], MOL)
 
 def rails(d, s):
     for x in (180, 450, 720):
@@ -328,7 +328,64 @@ def tag(d, s):
     E(d, (220, 480, 300, 560), (246, 233, 211, 255), 12)
     T(d, (460, 520), "£", 230, fill=(30, 30, 30), stroke=0)
 
-ICONS = dict(wave=wave, pancakes=pancakes, tank=tank, leak=leak, paint=paint, clipboard=clipboard,
+def bucket(d, s):
+    P(d, [(250, 300), (650, 300), (600, 760), (300, 760)], (154, 99, 50, 255))
+    for x in (350, 450, 550): d.line([(x, 310), (x - (x - 450) * 0.12, 750)], fill=(110, 70, 34, 255), width=8)
+    for y, a, b in ((380, 262, 638), (650, 285, 615)): R(d, (a, y - 22, b, y + 22), (90, 95, 102, 255), 10)
+    E(d, (250, 270, 650, 330), (74, 46, 20, 255), 12)
+    d.arc((260, 60, 640, 520), 180, 360, fill=OL, width=22)
+
+def castle(d, s):
+    st = (185, 174, 156, 255)
+    R(d, (230, 360, 670, 760), st)
+    for x in (230, 330, 430, 530, 630): R(d, (x, 310, x + 50, 370), st, 12)
+    for x in (130, 620):
+        R(d, (x, 260, x + 150, 760), st)
+        P(d, [(x - 20, 270), (x + 75, 110), (x + 170, 270)], (192, 57, 43, 255))
+    R(d, (390, 600, 510, 760), (74, 46, 20, 255), 12, 40)
+
+def swords(d, s):
+    for sgn in (-1, 1):
+        a, b = (450 - sgn * 300, 160), (450 + sgn * 230, 700)
+        d.line([a, b], fill=OL, width=58); d.line([a, b], fill=(214, 220, 228, 255), width=34)
+        cx, cy = 450 + sgn * 200, 640
+        d.line([(cx - 80, cy - 70 * sgn), (cx + 80, cy + 70 * sgn)], fill=OL, width=44)
+        d.line([(cx - 80, cy - 70 * sgn), (cx + 80, cy + 70 * sgn)], fill=(200, 160, 64, 255), width=24)
+        E(d, (450 + sgn * 280 - 40, 700, 450 + sgn * 280 + 40, 780), (90, 58, 30, 255), 12)
+
+def flag(d, s):
+    R(d, (230, 120, 270, 800), (90, 58, 30, 255), 12)
+    P(d, [(270, 140), (740, 290), (270, 440)], (70, 110, 200, 255))
+    E(d, (330, 250, 410, 330), (255, 255, 255, 255), 10)
+
+def book(d, s):
+    P(d, [(150, 300), (450, 360), (450, 720), (150, 660)], (245, 236, 214, 255))
+    P(d, [(750, 300), (450, 360), (450, 720), (750, 660)], (245, 236, 214, 255))
+    for i in range(4):
+        d.line([(200, 380 + i * 60), (410, 420 + i * 60)], fill=(150, 140, 120, 255), width=8)
+        d.line([(490, 420 + i * 60), (700, 380 + i * 60)], fill=(150, 140, 120, 255), width=8)
+    R(d, (430, 340, 470, 740), (142, 45, 45, 255), 10)
+
+def fan(d, s, cx=450, cy=450, r=300):
+    E(d, (cx - r, cy - r, cx + r, cy + r), (58, 58, 58, 255), 16)
+    E(d, (cx - r + 40, cy - r + 40, cx + r - 40, cy + r - 40), (120, 126, 134, 255), 10)
+    for i in range(6):
+        a = i * math.pi / 3
+        pts = [(cx, cy), (cx + math.cos(a) * (r - 50), cy + math.sin(a) * (r - 50)), (cx + math.cos(a + 0.6) * (r - 70), cy + math.sin(a + 0.6) * (r - 70))]
+        P(d, pts, (190, 196, 204, 255), 10)
+    E(d, (cx - 60, cy - 60, cx + 60, cy + 60), (216, 38, 46, 255), 12)
+
+def f1(d, s):
+    red, wh = (216, 38, 46, 255), (242, 242, 242, 255)
+    P(d, [(80, 520), (300, 470), (640, 450), (640, 590), (300, 590), (80, 570)], wh)
+    R(d, (330, 430, 620, 600), red, 14, 30)
+    R(d, (60, 560, 220, 600), red, 12)
+    E(d, (420, 380, 520, 470), (30, 30, 30, 255), 12)
+    for x in (150, 560):
+        E(d, (x - 90, 500, x + 90, 680), (34, 34, 34, 255), 14); E(d, (x - 35, 555, x + 35, 625), (120, 120, 120, 255), 8)
+    fan(d, s, 740, 500, 150)
+
+ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle, swords=swords, flag=flag, book=book, fan=fan, f1=f1, wave=wave, pancakes=pancakes, tank=tank, leak=leak, paint=paint, clipboard=clipboard,
              calendar=calendar, boom=boom, runner=runner, rails=rails, harbor=harbor, gavel=gavel,
              carA=lambda d, s: car(d, s, "A"), carB=lambda d, s: car(d, s, "B"), drop=drop, alu=alu,
              scale=scale, engine=engine, wind=wind, trophy=trophy, seats=seats, tag=tag)

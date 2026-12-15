@@ -180,7 +180,36 @@ const ICONS = {
   tag: () => { const g = new THREE.Group(); const sh = new THREE.Shape([[-1.2, -0.8], [0.6, -0.8], [1.3, 0], [0.6, 0.8], [-1.2, 0.8]].map(p => new THREE.Vector2(p[0], p[1])));
     g.add(M(0xFFD600, new THREE.ExtrudeGeometry(sh, { depth: 0.15, bevelEnabled: false })));
     const t = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: textTex('£', '#1e1e1e', null, 256, 256, 200), transparent: true })); at(t, 0, 0, 0.17); g.add(t); return g; },
+  // --- cubo de madera (Guerra del Cubo)
+  bucket: () => { const g = new THREE.Group(); g.add(at(M(0x9A6332, C(1.15, 0.85, 1.9, 14)), 0, 0, 0));
+    for (const y of [-0.6, 0.55]) g.add(at(M(0x5A5F66, C(1.18 - (y + 0.95) * 0.08, 1.18 - (y + 0.95) * 0.08, 0.16, 32)), 0, y, 0));
+    g.add(at(M(0x4A2E14, C(1.0, 1.0, 0.05, 32), 0), 0, 0.93, 0));
+    g.add(rot(at(M(0x5A5F66, new THREE.TorusGeometry(1.1, 0.07, 8, 32, Math.PI)), 0, 0.95, 0), 0, 0, 0)); return g; },
+  castle: () => { const g = new THREE.Group(); const st = 0xB9AE9C; g.add(at(M(st, B(3.0, 1.8, 1.2)), 0, -0.4, 0));
+    for (const x of [-1.6, 1.6]) { g.add(at(M(st, C(0.6, 0.6, 2.8, 16)), x, 0.1, 0)); g.add(at(M(0xC0392B, new THREE.ConeGeometry(0.75, 1.0, 16)), x, 2.0, 0)); }
+    for (let i = 0; i < 4; i++) g.add(at(M(st, B(0.35, 0.35, 1.2)), -0.9 + i * 0.6, 0.65, 0));
+    g.add(at(M(0x4A2E14, B(0.8, 1.0, 0.1)), 0, -0.8, 0.62)); return g; },
+  swords: () => { const g = new THREE.Group(); for (const s of [-1, 1]) { const w = new THREE.Group();
+      w.add(at(M(0xD6DCE4, B(0.28, 3.0, 0.1)), 0, 0.6, 0)); w.add(at(M(0xC8A040, B(1.2, 0.2, 0.25)), 0, -0.95, 0)); w.add(at(M(0x5A3A1E, C(0.12, 0.12, 0.7)), 0, -1.4, 0));
+      rot(w, 0, 0, s * 0.6); at(w, s * 0.2, 0, s * 0.1); g.add(w); } return g; },
+  flag: () => { const g = new THREE.Group(); g.add(at(M(0x5A3A1E, C(0.08, 0.08, 3.6)), -1.0, 0, 0));
+    const sh = new THREE.Shape([[0, 0.7], [2.0, 0], [0, -0.7]].map(p => new THREE.Vector2(p[0], p[1])));
+    g.add(at(M(0x466EC8, new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false })), -1.0, 1.0, 0)); g.add(at(M(0xffffff, S(0.18)), -0.4, 1.0, 0.08, 1, 1, 0.3)); return g; },
+  book: () => { const g = new THREE.Group(); g.add(rot(at(M(0x8E2D2D, B(2.4, 0.35, 3.0)), 0, 0, 0), 0.5, 0, 0));
+    g.add(rot(at(M(0xF5ECD6, B(2.2, 0.3, 2.85), 0), 0.08, 0.02, 0), 0.5, 0, 0)); return g; },
+  f1: () => { const g = new THREE.Group(); const red = 0xD8262E, wh = 0xF2F2F2;
+    g.add(at(M(wh, B(3.6, 0.5, 0.9)), 0, 0, 0)); g.add(at(M(red, B(2.0, 0.6, 1.7)), 0.3, 0, 0));
+    g.add(rot(at(M(red, new THREE.ConeGeometry(0.42, 1.4, 4)), -2.3, 0, 0), 0, 0, Math.PI / 2));
+    g.add(at(M(red, B(0.6, 0.12, 2.4)), -2.9, -0.2, 0)); g.add(at(M(0x1E1E1E, S(0.35)), -0.3, 0.5, 0));
+    for (const [x, z] of [[-1.6, 1.1], [-1.6, -1.1], [1.3, 1.15], [1.3, -1.15]]) g.add(rot(at(M(0x222222, C(0.65, 0.65, 0.55)), x, 0, z), Math.PI / 2, 0, 0));
+    const fan = ICONS.fan(); at(fan, 2.05, 0.35, 0, 0.6); rot(fan, 0, Math.PI / 2, 0); g.add(fan);
+    const o = new THREE.Group(); o.add(g); rot(g, 0.55, -0.5, 0); return o; },
+  fan: () => { const g = new THREE.Group(); g.add(at(M(0x3A3A3A, B(3.4, 3.4, 0.35)), 0, 0, -0.25));
+    g.add(at(M(0x6A7078, C(1.5, 1.5, 0.4, 40), 0).rotateX(Math.PI / 2), 0, 0, -0.05));
+    for (let i = 0; i < 10; i++) g.add(rot(at(M(0xC4CAD2, B(0.55, 1.25, 0.06), 0.02), Math.cos(i * Math.PI / 5) * 0.72, Math.sin(i * Math.PI / 5) * 0.72, 0.2), 0.5, 0, i * Math.PI / 5 - Math.PI / 2));
+    g.add(at(M(0xD8262E, C(0.38, 0.38, 0.5)).rotateX(Math.PI / 2), 0, 0, 0.3)); return g; },
 };
+ICONS.flee = () => { const g = ICONS.runner(); g.remove(g.children[g.children.length - 1]); return g; };
 ICONS.carA = (sc) => ICONS.car(sc, 'A'); ICONS.carB = (sc) => ICONS.car(sc, 'B');
 function build(name, sc) { if (ICONS[name]) return ICONS[name](sc); return label((sc.cap || name || '').toUpperCase().slice(0, 18), 3); }
 

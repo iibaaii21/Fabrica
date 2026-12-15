@@ -1,0 +1,13 @@
+__pycache__/
+*.wav
+*_t.json
+l_*.txt
+p1_*.mp4
+p2_*.mp4
+chk_*.png
+*.onnx
+voices-v1.0.bin
+node_modules/
+package-lock.json
+Poppins-Bold.ttf
+/*.mp4

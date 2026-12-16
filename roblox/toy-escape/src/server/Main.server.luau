@@ -2,6 +2,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local World = require(script.Parent:WaitForChild("World"))
@@ -23,13 +24,12 @@ local SetTrail = remote("RemoteEvent", "SetTrail") :: RemoteEvent
 local Respawn = remote("RemoteEvent", "Respawn") :: RemoteEvent
 local GetState = remote("RemoteFunction", "GetState") :: RemoteFunction
 
-local pads, winPad = World.init(function(hum: Humanoid, msg: string)
-	local plr = Players:GetPlayerFromCharacter(hum.Parent)
-	hum.Health = 0
-	if plr then
-		Notify:FireClient(plr, msg, "death")
-	end
-end)
+local AdminRemote = remote("RemoteEvent", "Admin") :: RemoteEvent
+local pads, winPad = World.init()
+
+local function isAdmin(plr: Player): boolean
+	return RunService:IsStudio() or plr.UserId == game.CreatorId or table.find(Config.ADMINS, plr.UserId) ~= nil
+end
 
 
 local store
@@ -200,6 +200,7 @@ local function setStage(plr: Player, s: number)
 end
 
 local function onPlayer(plr: Player)
+	plr:SetAttribute("Admin", isAdmin(plr))
 	local d: Data = { stage = 0, best = 0, wins = 0, trail = "None" }
 	if store then
 		local ok, saved = pcall(function()
@@ -399,3 +400,17 @@ MarketplaceService.ProcessReceipt = function(info)
 	end
 	return Enum.ProductPurchaseDecision.NotProcessedYet
 end
+
+AdminRemote.OnServerEvent:Connect(function(plr, action, arg)
+	local d = data[plr]
+	if not (d and isAdmin(plr)) then
+		return
+	end
+	if action == "cp" and type(arg) == "number" then
+		local s = math.clamp(d.stage + math.sign(arg), 0, Config.STAGES)
+		setStage(plr, s)
+		spawnAt(plr)
+	elseif action == "end" and plr.Character and winPad then
+		plr.Character:PivotTo(winPad.CFrame + Vector3.new(0, 5, -8))
+	end
+end)

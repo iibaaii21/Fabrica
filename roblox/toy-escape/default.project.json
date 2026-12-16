@@ -10,23 +10,24 @@
       "StarterPlayerScripts": { "$path": "src/client" }
     },
     "Workspace": {
+      "$properties": { "StreamingEnabled": false },
       "World": { "$path": "src/world" }
     },
     "Lighting": {
       "$properties": {
         "ClockTime": 0,
-        "Brightness": 1.2,
-        "Ambient": [0.22, 0.24, 0.36],
-        "OutdoorAmbient": [0.3, 0.32, 0.48],
+        "Brightness": 2,
+        "Ambient": [0.48, 0.48, 0.6],
+        "OutdoorAmbient": [0.5, 0.5, 0.66],
         "EnvironmentDiffuseScale": 0.4,
         "EnvironmentSpecularScale": 0.6,
-        "ExposureCompensation": 0.35,
+        "ExposureCompensation": 0.55,
         "GlobalShadows": true,
         "Technology": "Future"
       },
       "Atmosphere": {
         "$className": "Atmosphere",
-        "$properties": { "Density": 0.28, "Offset": 0.1, "Color": [0.42, 0.46, 0.66], "Decay": [0.2, 0.18, 0.35], "Glare": 0.2, "Haze": 1.2 }
+        "$properties": { "Density": 0.12, "Offset": 0.1, "Color": [0.42, 0.46, 0.66], "Decay": [0.2, 0.18, 0.35], "Glare": 0.2, "Haze": 1.2 }
       },
       "Bloom": {
         "$className": "BloomEffect",

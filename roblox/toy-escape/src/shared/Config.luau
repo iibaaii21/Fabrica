@@ -12,6 +12,12 @@ Config.PASSES = {
 -- Optional looping music from the Creator Store (0 = none)
 Config.MUSIC_ID = 0
 
+-- Prices shown before the real ones load (set the same prices on Roblox)
+Config.PRICES = { VIP = 99, RAINBOW = 49, SKIP = 15 }
+
+-- Extra admin UserIds (the game owner and Studio are always admin)
+Config.ADMINS = {}
+
 Config.VIP_SPEED = 20
 Config.NORMAL_SPEED = 16
 

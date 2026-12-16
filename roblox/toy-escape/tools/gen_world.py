@@ -101,7 +101,25 @@ def bx(name, x0, x1, y0, y1, z0, z1, color, mat="SmoothPlastic", route=None, **k
     p = part(name, (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color, mat, **kw)
     if route is not None:
         ROUTE.append(dict(n=name, x0=x0, x1=x1, z0=z0, z1=z1, top=y1, flag=route))
+        glow_box(x0, x1, y1, z0, z1, kw.get("attrs"))
     return p
+
+
+GLOW = C(70, 235, 255)
+MOVE_KEYS = ("MoveAxis", "MoveAmp", "MoveSpeed", "MovePhase")
+
+
+def glow_box(x0, x1, top, z0, z1, attrs):
+    a = {k: v for k, v in (attrs or {}).items() if k in MOVE_KEYS} or None
+    t = 0.4
+    bx_raw("Glow", x0 - t, x1 + t, top - t, top + 0.05, z0 - t, z0, GLOW, a)
+    bx_raw("Glow", x0 - t, x1 + t, top - t, top + 0.05, z1, z1 + t, GLOW, a)
+    bx_raw("Glow", x0 - t, x0, top - t, top + 0.05, z0, z1, GLOW, a)
+    bx_raw("Glow", x1, x1 + t, top - t, top + 0.05, z0, z1, GLOW, a)
+
+
+def bx_raw(name, x0, x1, y0, y1, z0, z1, color, attrs):
+    part(name, (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color, "Neon", cc=False, attrs=attrs)
 
 
 def cyl(name, cx, cz, y0, y1, d, color, mat="SmoothPlastic", route=None, **kw):
@@ -109,6 +127,7 @@ def cyl(name, cx, cz, y0, y1, d, color, mat="SmoothPlastic", route=None, **kw):
     if route is not None:
         r = d / 2 * 0.85
         ROUTE.append(dict(n=name, x0=cx - r, x1=cx + r, z0=cz - r, z1=cz + r, top=y1, flag=route))
+        part("Glow", (0.45, d + 0.7, d + 0.7), (cx, y1 - 0.2, cz), GLOW, "Neon", rot=ROTZ90, shape="Cylinder", cc=False)
     return p
 
 
@@ -141,7 +160,7 @@ def checkpoint(x, top, z, title=None, d=8):
 
 
 def lava(z0, z1, msg):
-    bx("Lava", -78, 78, 0, 0.8, z0, z1, C(255, 84, 20), "Neon", tr=0.25, attrs={"Kill": True, "Msg": msg})
+    bx("Lava", -78, 78, 0, 0.8, z0, z1, C(255, 90, 10), "Neon", tr=0.08, attrs={"Kill": True, "Msg": msg})
 
 
 def shell(z0, wall, floor, floor_mat, ceiling=True, front=False, door=True):
@@ -206,7 +225,7 @@ for i in range(26):
     sz = random.uniform(Z + 8, Z + 196)
     bx("Star", sx - 1.2, sx + 1.2, 119.4, 119.9, sz - 1.2, sz + 1.2, C(200, 255, 170), "Neon", cc=False, tr=0.1)
 # toy box (spawn)
-bx("ToyBox", -70, -40, 0, 24, Z + 10, Z + 40, C(200, 60, 60), "Wood", route="start")
+bx("ToyBox", -70, -40, 0, 24, Z + 10, Z + 40, C(200, 60, 60), "Wood", route="start", attrs={"Hint": "Follow the glowing edges!"})
 bx("ToyBoxStripe", -70.3, -39.7, 10, 13, Z + 9.7, Z + 40.3, C(255, 210, 60), "Wood", cc=False)
 bx("Spawn", -60, -50, 24, 25, Z + 20, Z + 30, C(255, 240, 200), "SmoothPlastic", cls="SpawnLocation",
    attrs={"Checkpoint": 0}, extra={"Neutral": True, "Duration": 0})
@@ -233,7 +252,7 @@ for i, cx in enumerate((22, 58)):
                                "MoveSpeed": 0.9 + i * 0.2, "MovePhase": i * 1.7})
 bx("AbcBlock", 66, 74, 40, 44, Z + 132, Z + 140, C(250, 200, 70), "Wood", route="jump")
 bx("Pillow", 20, 68, 38, 47, Z + 143, Z + 166, C(250, 250, 255), "Fabric", route="bounce",
-   attrs={"Bounce": 98})
+   attrs={"Bounce": 98, "Hint": "BOUNCE! ⬆"})
 ball("TeddyBody", 16, 46, Z + 155, 12, C(170, 110, 60), "Fabric")
 ball("TeddyHead", 16, 55, Z + 155, 9, C(170, 110, 60), "Fabric")
 ball("TeddyEarL", 16, 59.5, Z + 151.5, 3.5, C(140, 85, 45), "Fabric")
@@ -288,7 +307,7 @@ bx("Stool", -24, -14, 0, 42, Z + 120, Z + 132, C(120, 200, 160), "SmoothPlastic"
 # bathtub
 TB = dict(x0=-6, x1=76, z0=Z + 98, z1=Z + 198)
 bx("TubBody", -10, 76, 0, 22, Z + 98, Z + 198, C(250, 250, 255), "SmoothPlastic")
-bx("TubRimL", -10, -5, 22, 40, Z + 98, Z + 198, C(250, 250, 255), route="walk")
+bx("TubRimL", -10, -5, 22, 40, Z + 98, Z + 198, C(250, 250, 255), route="walk", attrs={"Hint": "Ride the ducks →"})
 bx("TubWater", -5, 70, 22, 30.8, Z + 103, Z + 193, C(110, 190, 255), "Neon", tr=0.35,
    attrs={"Kill": True, "Msg": "Too deep! Toys can't swim!"})
 xs = [-1 + 4.5]
@@ -336,9 +355,9 @@ bx("Cabinets", -78, -46, 0, 45, Z + 6, Z + 196, C(90, 140, 120), "Wood")
 bx("CounterTop", -78, -46, 45, 48, Z + 6, Z + 196, C(70, 70, 78), "Granite", route="walk")
 bx("CuttingBoard", -72, -52, 48, 48.6, Z + 14, Z + 34, C(200, 160, 100), "Wood", cc=False)
 part("RollingPin", (26, 4.5, 4.5), (-62, 50.3, Z + 52), C(210, 170, 110), "Wood", shape="Cylinder",
-     attrs={"Kill": True, "Msg": "Flattened by the rolling pin!", "MoveAxis": "Z", "MoveAmp": 11, "MoveSpeed": 1.1, "MovePhase": 0})
+     attrs={"Kill": True, "Msg": "Flattened by the rolling pin!", "MoveAxis": "Z", "MoveAmp": 11, "MoveSpeed": 1.1, "MovePhase": 0, "Hint": "Jump over it!"})
 checkpoint(-62, 48, Z + 72)
-bx("Stovetop", -78, -46, 48, 48.3, Z + 80, Z + 136, C(25, 25, 30), "Glass", cc=False)
+bx("Stovetop", -78, -46, 48, 48.3, Z + 80, Z + 136, C(25, 25, 30), "Glass", cc=False, attrs={"Hint": "Wait until the fire is OFF!"})
 k = 0
 for bz in (Z + 92, Z + 122):
     for bxx in (-70, -54):
@@ -348,7 +367,7 @@ for bz in (Z + 92, Z + 122):
         k += 1
 bx("Butter", -72, -62, 48, 51.5, Z + 142, Z + 150, C(255, 235, 150), "SmoothPlastic", route="jump")
 bx("Bread", -74, -58, 48, 55, Z + 152, Z + 160, C(210, 150, 80), "Sand", route="jump")
-bx("Toaster", -74, -58, 48, 59, Z + 161, Z + 173, C(220, 70, 70), "Metal", route="bounce", attrs={"Bounce": 112})
+bx("Toaster", -74, -58, 48, 59, Z + 161, Z + 173, C(220, 70, 70), "Metal", route="bounce", attrs={"Bounce": 112, "Hint": "LAUNCH! ⬆"})
 bx("ToastSlot", -71, -61, 59, 59.1, Z + 165, Z + 169, C(255, 150, 60), "Neon", cc=False)
 bx("WallShelf", -78, -52, 86, 88, Z + 176, Z + 196, C(180, 130, 80), "Wood", route="walk")
 checkpoint(-66, 88, Z + 186)
@@ -395,7 +414,7 @@ bx("SofaBack", -78, -68, 0, 50, Z + 34, Z + 124, C(70, 90, 160), "Fabric")
 bx("ArmNear", -78, -38, 0, 40, Z + 34, Z + 42, C(60, 80, 150), "Fabric", route="walk")
 bx("Cushions", -68, -40, 20, 30, Z + 42, Z + 116, C(90, 110, 180), "Fabric", route="walk")
 bx("ArmFar", -78, -38, 0, 40, Z + 116, Z + 124, C(60, 80, 150), "Fabric")
-bx("Cat", -64, -48, 30, 40, Z + 70, Z + 88, C(255, 160, 70), "Fabric", attrs={"Kill": True, "Msg": "You woke the cat!"})
+bx("Cat", -64, -48, 30, 40, Z + 70, Z + 88, C(255, 160, 70), "Fabric", attrs={"Kill": True, "Msg": "You woke the cat!", "Hint": "Shh... don't touch the cat!"})
 ball("CatHead", -56, 40, Z + 92, 9, C(255, 160, 70), "Fabric", attrs={"Kill": True, "Msg": "You woke the cat!"})
 bx("CatTail", -56, -56 + 0.1, 31, 33, Z + 79, Z + 79, C(255, 140, 50), "Fabric")
 rooms[cur].pop()
@@ -431,7 +450,7 @@ cyl("FanRod", 10, Z + 100, 108, 120, 2, C(80, 80, 80), "Metal")
 room("5_Garden")
 Z = 808
 bx("Grass", -150, 150, -2, 0, Z, Z + 260, C(40, 90, 45), "Grass")
-bx("Lava", -150, 150, 0, 0.8, Z + 2, Z + 260, C(255, 84, 20), "Neon", tr=0.25,
+bx("Lava", -150, 150, 0, 0.8, Z + 2, Z + 260, C(255, 90, 10), "Neon", tr=0.08,
    attrs={"Kill": True, "Msg": "The floor is lava!"})
 for i in range(40):
     x = -78 + i * 4
@@ -454,7 +473,7 @@ bx("HoseReel", -14, 0, 0, 34, Z + 26, Z + 40, C(60, 160, 80), "SmoothPlastic", r
 bx("Wheelbarrow", -40, -18, 0, 30, Z + 38, Z + 68, C(220, 60, 50), "Metal", route="walk")
 bx("Soil", -38, -20, 30, 30.5, Z + 40, Z + 66, C(80, 55, 35), "Ground", cc=False)
 checkpoint(-29, 30, Z + 53)
-cyl("Bucket", -29, Z + 82, 0, 30, 20, C(70, 140, 230), "SmoothPlastic", route="jump")
+cyl("Bucket", -29, Z + 82, 0, 30, 20, C(70, 140, 230), "SmoothPlastic", route="jump", attrs={"Hint": "Jump over the water!"})
 cyl("SprinklerPost", -29, Z + 82, 30, 33, 2, C(150, 150, 160), "Metal")
 part("SprinklerJet", (19, 1.6, 1.6), (-29, 31.9, Z + 82), C(150, 220, 255), "Neon", cc=False, tr=0.3,
      attrs={"Kill": True, "Msg": "Splashed by the sprinkler!", "SpinSpeed": 1.6})
@@ -464,7 +483,7 @@ cyl("GnomeHat", -7, Z + 106, 36, 37, 9, C(220, 40, 40), cc=False)
 ball("GnomeHatTip", -7, 39, Z + 106, 5, C(220, 40, 40), cc=False)
 truss = {"name": "Ladder", "className": "TrussPart", "properties": {
     "Anchored": True, "Size": [2, 38, 2], "CFrame": {"CFrame": {"position": [1, 52, Z + 106], "orientation": I3}},
-    "Color": C(150, 100, 60), "Material": "Wood"}}
+    "Color": C(150, 100, 60), "Material": "Wood"}, "attributes": {"Hint": "CLIMB! ⬆"}}
 rooms[cur].append(truss)
 ROUTE.append(dict(n="Ladder", flag="truss"))
 cyl("TreeTrunk", 28, Z + 112, 0, 68, 14, C(100, 65, 40), "Wood")
@@ -473,7 +492,7 @@ bx("TreehouseWallB", 2, 50, 70, 90, Z + 132, Z + 134, C(200, 140, 80), "WoodPlan
 bx("TreehouseWallR", 48, 50, 70, 90, Z + 90, Z + 134, C(200, 140, 80), "WoodPlanks")
 part("Roof", (52, 2, 30), (26, 98, Z + 104), C(170, 60, 50), "Wood", rot=[[1, 0, 0], [0, 0.8, -0.6], [0, 0.6, 0.8]])
 part("Roof", (52, 2, 30), (26, 98, Z + 120), C(170, 60, 50), "Wood", rot=[[1, 0, 0], [0, 0.8, 0.6], [0, -0.6, 0.8]])
-bx("WinPad", 14, 40, 70, 70.6, Z + 100, Z + 126, C(255, 205, 40), "Neon", attrs={"Win": True},
+bx("WinPad", 14, 40, 70, 70.6, Z + 100, Z + 126, C(255, 205, 40), "Neon", attrs={"Win": True, "Hint": "🏁 ESCAPE!"},
    kids=[light("PointLight", C(255, 220, 120), 40, 2.5)])
 bx("Lantern", 47, 49, 84, 88, Z + 92, Z + 94, C(255, 200, 100), "Neon", cc=False,
    kids=[light("PointLight", C(255, 190, 110), 40, 2)])

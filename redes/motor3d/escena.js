@@ -211,6 +211,38 @@ const ICONS = {
 };
 ICONS.flee = () => { const g = ICONS.runner(); g.remove(g.children[g.children.length - 1]); return g; };
 ICONS.carA = (sc) => ICONS.car(sc, 'A'); ICONS.carB = (sc) => ICONS.car(sc, 'B');
+
+// ---- maratón 1904 y Tyrrell P34
+ICONS.p34 = () => { const g = new THREE.Group(); const bl = 0x1E46A0, wh = 0xF2F2F2;
+  g.add(at(M(bl, B(3.8, 0.45, 0.9)), 0, 0, 0)); g.add(at(M(bl, B(1.8, 0.6, 1.7)), 0.7, 0, 0));
+  g.add(rot(at(M(bl, new THREE.ConeGeometry(0.4, 1.4, 4)), -2.4, 0, 0), 0, 0, Math.PI / 2));
+  g.add(at(M(wh, B(0.5, 0.1, 1.6)), -2.9, -0.15, 0)); g.add(at(M(wh, B(0.5, 0.1, 2.0)), 2.0, 0.9, 0)); g.add(at(M(0x333333, B(0.1, 0.8, 0.1)), 2.0, 0.5, 0));
+  g.add(at(M(0xF0C828, S(0.33)), 0.1, 0.5, 0));
+  for (const x of [-2.0, -1.2]) for (const z of [0.75, -0.75]) g.add(rot(at(M(0x222222, C(0.36, 0.36, 0.35)), x, -0.1, z), Math.PI / 2, 0, 0));
+  for (const z of [1.15, -1.15]) g.add(rot(at(M(0x222222, C(0.7, 0.7, 0.6)), 1.4, 0, z), Math.PI / 2, 0, 0));
+  const o = new THREE.Group(); o.add(g); rot(g, 0.55, -0.5, 0); return o; };
+ICONS.p34air = (sc) => { const g = ICONS.p34(sc); for (let i = 0; i < 3; i++) g.add(rot(at(M(0x4696DC, new THREE.TorusGeometry(2.4, 0.04, 6, 40, 1.4), 0), 0.2, -0.2 + i * 0.25, 0.9 - i * 0.6), 0, 0, 0.9)); return g; };
+ICONS.tyre = () => { const g = new THREE.Group(); g.add(rot(at(M(0x222222, new THREE.TorusGeometry(0.9, 0.42, 16, 40)), -1.0, 0, 0), 0, 0.3, 0));
+  g.add(rot(at(M(0x999999, C(0.6, 0.6, 0.3)), -1.0, 0, 0), Math.PI / 2, 0.3, 0));
+  for (const y of [0.7, -0.7]) { g.add(at(M(0x222222, new THREE.TorusGeometry(0.42, 0.2, 12, 30)), 1.3, y, 0)); g.add(rot(at(M(0x999999, C(0.26, 0.26, 0.2)), 1.3, y, 0), Math.PI / 2, 0, 0)); }
+  return g; };
+ICONS.oldcar = () => { const g = new THREE.Group(); g.add(at(M(0x284690, B(3.0, 0.9, 1.6)), 0, 0, 0)); g.add(at(M(0x284690, B(1.2, 0.8, 1.5)), -0.4, 0.8, 0));
+  g.add(at(M(0x222222, B(2.6, 0.08, 1.7)), 0.1, 1.5, 0)); g.add(at(M(0xF0D2AA, S(0.28)), -0.3, 1.45, 0));
+  for (const [x, z] of [[-1.0, 0.9], [-1.0, -0.9], [1.0, 0.9], [1.0, -0.9]]) g.add(rot(at(M(0x222222, C(0.6, 0.6, 0.2)), x, -0.5, z), Math.PI / 2, 0, 0));
+  for (let i = 0; i < 4; i++) g.add(at(M(0xC8B496, S(0.5 + i * 0.1)), 2.0 + i * 0.6, -0.4 + i * 0.25, -0.2));
+  const o = new THREE.Group(); o.add(g); rot(g, 0.3, -0.5, 0); return o; };
+ICONS.poison = () => { const g = new THREE.Group(); g.add(at(M(0x5AAA50, C(0.9, 1.0, 2.2, 8)), 0, -0.3, 0)); g.add(at(M(0x5AAA50, C(0.3, 0.9, 0.6, 8)), 0, 1.1, 0));
+  g.add(at(M(0x7A5030, C(0.3, 0.3, 0.5)), 0, 1.6, 0)); const l = label('VENENO', 1.6, '#141414'); at(l, 0, -0.3, 0.97); g.add(l); return g; };
+ICONS.apple = () => { const g = new THREE.Group(); g.add(at(M(0xBE2828, S(1.3)), 0, 0, 0, 1, 0.9, 1));
+  g.add(at(M(0x5A3A1E, C(0.07, 0.07, 0.6)), 0, 1.3, 0)); g.add(rot(at(M(0x5AAA50, S(0.3)), 0.3, 1.4, 0, 1, 0.4, 0.6), 0, 0, -0.5));
+  for (const [x, y] of [[-0.6, 0.2], [0.4, -0.5], [0.1, 0.6]]) g.add(at(M(0x6E5028, S(0.28), 0), x, y, 1.05, 1, 1, 0.4)); return g; };
+ICONS.thermo = () => { const g = new THREE.Group(); g.add(at(M(0xFFFFFF, C(0.35, 0.35, 3.0)), 0, 0.5, 0)); g.add(at(M(0xDE3232, S(0.7)), 0, -1.2, 0));
+  g.add(at(M(0xDE3232, C(0.2, 0.2, 2.2), 0), 0, 0.1, 0.2)); g.add(at(M(0xFFCD32, S(0.5)), 1.6, 1.8, -0.5)); return g; };
+ICONS.well = () => { const g = new THREE.Group(); g.add(at(M(0xB9AE9C, C(1.3, 1.3, 1.2)), 0, -0.8, 0)); g.add(at(M(0x285090, C(1.15, 1.15, 0.1), 0), 0, -0.15, 0));
+  for (const x of [-1.1, 1.1]) g.add(at(M(0x6E4622, B(0.15, 2.0, 0.15)), x, 0.6, 0));
+  g.add(at(M(0xC0392B, new THREE.ConeGeometry(1.8, 0.9, 4)), 0, 1.9, 0)); return g; };
+ICONS.medal = () => { const g = new THREE.Group(); g.add(rot(at(M(0x3C6ED2, B(0.4, 1.8, 0.1)), -0.35, 1.2, 0), 0, 0, 0.3)); g.add(rot(at(M(0xDE3232, B(0.4, 1.8, 0.1)), 0.35, 1.2, 0), 0, 0, -0.3));
+  g.add(rot(at(M(0xF0BE28, C(1.1, 1.1, 0.25)), 0, -0.4, 0), Math.PI / 2, 0, 0)); const l = label('1', 0.9, '#FFFFFF', '#F0BE28'); at(l, 0, -0.4, 0.15); g.add(l); return g; };
 function build(name, sc) { if (ICONS[name]) return ICONS[name](sc); return label((sc.cap || name || '').toUpperCase().slice(0, 18), 3); }
 
 // ------------------------------------------------------------- MONTAJE

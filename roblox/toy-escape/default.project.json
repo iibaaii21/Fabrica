@@ -1,0 +1,41 @@
+{
+  "name": "MidnightToys",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": { "$path": "src/server" },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "$path": "src/client" }
+    },
+    "Workspace": {
+      "World": { "$path": "src/world" }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 0,
+        "Brightness": 1.2,
+        "Ambient": [0.22, 0.24, 0.36],
+        "OutdoorAmbient": [0.3, 0.32, 0.48],
+        "EnvironmentDiffuseScale": 0.4,
+        "EnvironmentSpecularScale": 0.6,
+        "ExposureCompensation": 0.35,
+        "GlobalShadows": true,
+        "Technology": "Future"
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": { "Density": 0.28, "Offset": 0.1, "Color": [0.42, 0.46, 0.66], "Decay": [0.2, 0.18, 0.35], "Glare": 0.2, "Haze": 1.2 }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": { "Intensity": 0.7, "Size": 28, "Threshold": 0.92 }
+      },
+      "Grade": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": { "Saturation": 0.15, "Contrast": 0.08, "TintColor": [0.93, 0.95, 1.0] }
+      }
+    }
+  }
+}

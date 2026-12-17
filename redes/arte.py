@@ -489,18 +489,74 @@ def porthole(d, s):
     E(d, (320, 340, 580, 560), (170, 210, 240, 255), 12)
     for (x, y, r) in ((380, 400, 40), (500, 470, 55), (420, 510, 30), (540, 390, 28)): E(d, (x - r, y - r, x + r, y + r), (120, 90, 60, 255), 0)
 
+def whale(d, s):
+    R(d, (40, 640, 860, 720), (230, 200, 140, 255), 12, 20)
+    gr = (90, 110, 130, 255)
+    P(d, [(700, 470), (840, 330), (860, 420), (790, 500)], gr); P(d, [(700, 470), (820, 560), (760, 600), (690, 520)], gr)
+    E(d, (80, 380, 760, 660), gr, 16); R(d, (80, 400, 330, 640), gr, 16, 60)
+    E(d, (200, 540, 620, 640), (215, 220, 226, 255), 10)
+    E(d, (180, 450, 220, 490), (255, 255, 255, 255), 8); E(d, (190, 462, 210, 482), OL, 0)
+
+def dynamite(d, s):
+    for i in range(5): R(d, (200 + i * 100, 300, 290 + i * 100, 720), (210, 50, 45, 255), 12, 20)
+    for y in (380, 620): R(d, (180, y, 720, y + 40), (58, 58, 58, 255), 10)
+    T(d, (450, 510), "TNT", 130, fill=(255, 255, 255), stroke=12)
+    d.line([(450, 300), (500, 160)], fill=OL, width=12)
+    for r, c in ((60, (255, 200, 50, 255)), (30, (255, 120, 30, 255))): E(d, (500 - r, 150 - r, 500 + r, 150 + r), c, 8)
+
+def blubber(d, s):
+    cs = [(242, 214, 204, 255), (90, 110, 130, 255), (224, 168, 144, 255)]
+    for i, (x, y, r) in enumerate(((300, 260, 90), (560, 180, 70), (650, 420, 110), (240, 520, 80), (460, 620, 120), (700, 700, 70), (420, 380, 60))):
+        E(d, (x - r, y - int(r * .8), x + r, y + int(r * .8)), cs[i % 3], 12)
+
+def crushed(d, s):
+    R(d, (100, 470, 800, 650), (44, 94, 158, 255), 14, 30)
+    P(d, [(260, 470), (330, 400), (600, 420), (660, 470)], (44, 94, 158, 255))
+    for cx in (250, 650): E(d, (cx - 80, 590, cx + 80, 750), (34, 34, 34, 255), 14)
+    E(d, (280, 230, 640, 470), (217, 184, 154, 255), 14); E(d, (580, 300, 720, 420), (201, 162, 126, 255), 12)
+    for x in (200, 760): d.line([(x, 360), (x + (40 if x < 400 else -40), 300)], fill=OL, width=10)
+
+def clr(d, s, fly=False):
+    sv, dk = (200, 205, 212, 255), (42, 42, 46, 255)
+    im = Image.new("RGBA", (900, 900), (0, 0, 0, 0)); e = ImageDraw.Draw(im)
+    P(e, [(60, 560), (200, 470), (420, 400), (560, 400), (720, 470), (840, 480), (840, 590), (60, 600)], sv)
+    E(e, (380, 360, 600, 470), dk, 12); R(e, (740, 380, 860, 410), dk, 10); e.line([(800, 410), (800, 480)], fill=OL, width=12)
+    for cx in (230, 680): E(e, (cx - 80, 520, cx + 80, 680), (34, 34, 34, 255), 14); E(e, (cx - 35, 565, cx + 35, 635), (150, 150, 150, 255), 8)
+    E(e, (430, 480, 510, 560), (255, 255, 255, 255), 8); T(e, (470, 520), "5", 50, fill=(20, 20, 20, 255), stroke=0)
+    if fly:
+        im = im.rotate(35, resample=Image.BICUBIC, center=(450, 520))
+        for i in range(4): ImageDraw.Draw(im).line([(560 + i * 60, 760), (600 + i * 60, 860)], fill=(255, 255, 255, 255), width=12)
+    return im
+
+def trees(d, s):
+    R(d, (40, 700, 860, 760), (92, 154, 72, 255), 12, 20)
+    for (x, h) in ((180, 420), (450, 560), (720, 400), (320, 300), (590, 320)):
+        R(d, (x - 25, 640, x + 25, 720), (110, 70, 34, 255), 10)
+        P(d, [(x - 130, 660), (x, 660 - h), (x + 130, 660)], (46, 125, 58, 255))
+
+def tv(d, s):
+    R(d, (120, 230, 780, 700), (58, 58, 58, 255), 16, 30); R(d, (170, 280, 730, 650), (126, 200, 240, 255), 10, 10)
+    for x in (360, 540): d.line([(450, 230), (x, 90)], fill=OL, width=12)
+    R(d, (230, 560, 670, 640), (222, 50, 50, 255), 10, 10); T(d, (450, 600), "EN DIRECTO", 50, stroke=6)
+
 ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle, swords=swords, flag=flag, book=book, fan=fan, f1=f1, wave=wave, pancakes=pancakes, tank=tank, leak=leak, paint=paint, clipboard=clipboard,
              calendar=calendar, boom=boom, runner=runner, rails=rails, harbor=harbor, gavel=gavel,
              carA=lambda d, s: car(d, s, "A"), carB=lambda d, s: car(d, s, "B"), drop=drop, alu=alu,
              scale=scale, engine=engine, wind=wind, trophy=trophy, seats=seats, tag=tag,
              thermo=thermo, poison=poison, apple=apple, dog=dog, oldcar=oldcar, well=well, medal=medal, sleep=sleep, dice=dice,
-             p34=p34, p34air=lambda d, s: p34(d, s, True), tyre=tyre, porthole=porthole)
+             p34=p34, p34air=lambda d, s: p34(d, s, True), tyre=tyre, porthole=porthole,
+             whale=whale, dynamite=dynamite, blubber=blubber, crushed=crushed, trees=trees, tv=tv)
 
-FIT = {'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
+FIT = {'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
 
 def icon(name, **kw):
     im = canvas(900); d = ImageDraw.Draw(im)
     if name == "calendar": calendar(d, 900, kw.get("cal1", "15"), kw.get("cal2", "ENE"))
+    elif name in ("clr", "clrfly", "clrair"):
+        im = clr(d, 900, fly=(name == "clrfly"))
+        if name == "clrair":
+            dd = ImageDraw.Draw(im)
+            for y, l in ((300, 600), (370, 700), (230, 500)): dd.arc((60, y - 40, 60 + l, y + 120), 200, 330, fill=(70, 150, 220, 255), width=14)
     else: ICONS[name](d, 900)
     if name in FIT:  # dibujos alargados: recortar y ampliar para llenar el lienzo
         bb = im.getbbox(); c = im.crop(bb); k = 860 / max(c.width, c.height)

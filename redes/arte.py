@@ -539,15 +539,69 @@ def tv(d, s):
     for x in (360, 540): d.line([(450, 230), (x, 90)], fill=OL, width=12)
     R(d, (230, 560, 670, 640), (222, 50, 50, 255), 10, 10); T(d, (450, 600), "EN DIRECTO", 50, stroke=6)
 
+def pig(d, s):
+    pk, dk = (244, 160, 170, 255), (214, 110, 125, 255)
+    for x in (260, 360, 540, 640): R(d, (x, 560, x + 70, 740), pk, 12, 20)
+    E(d, (170, 300, 720, 640), pk, 14)
+    d.arc((90, 360, 210, 470), 60, 330, fill=OL, width=12)
+    E(d, (560, 220, 840, 500), pk, 14)
+    P(d, [(590, 260), (600, 140), (690, 230)], dk, 12); P(d, [(760, 230), (820, 130), (820, 270)], dk, 12)
+    E(d, (720, 340, 870, 450), dk, 12)
+    for x in (765, 815): E(d, (x - 14, 380, x + 14, 410), OL, 0)
+    for x in (650, 720): E(d, (x - 18, 300, x + 18, 336), OL, 0)
+
+def potato(d, s):
+    c = (196, 150, 90, 255)
+    for (x, y, rx, ry) in ((300, 520, 190, 140), (590, 440, 170, 130), (470, 650, 200, 120)):
+        E(d, (x - rx, y - ry, x + rx, y + ry), c, 14)
+        for (ox, oy) in ((-60, -30), (40, 20), (80, -50)): E(d, (x + ox - 12, y + oy - 9, x + ox + 12, y + oy + 9), (120, 84, 40, 255), 0)
+
+def cannon(d, s):
+    P(d, [(160, 360), (700, 200), (740, 330), (200, 500)], (58, 58, 62, 255))
+    E(d, (660, 190, 770, 340), (40, 40, 44, 255), 12); E(d, (690, 225, 740, 305), OL, 0)
+    E(d, (120, 360, 260, 510), (58, 58, 62, 255), 12)
+    E(d, (220, 440, 520, 740), (130, 86, 44, 255), 14); E(d, (330, 550, 410, 630), (90, 58, 30, 255), 10)
+    for a in range(0, 360, 45): d.line([(370, 590), (370 + 140 * math.cos(math.radians(a)), 590 + 140 * math.sin(math.radians(a)))], fill=OL, width=10)
+    for (x, y) in ((620, 700), (720, 700), (670, 620)): E(d, (x - 50, y - 50, x + 50, y + 50), (40, 40, 44, 255), 10)
+
+def warship(d, s):
+    R(d, (20, 730, 880, 820), (60, 120, 200, 255), 10, 20)
+    P(d, [(80, 600), (820, 600), (740, 760), (160, 760)], (110, 70, 40, 255))
+    d.line([(100, 650), (800, 650)], fill=(240, 200, 60, 255), width=12)
+    for x in range(200, 720, 100): R(d, (x, 670, x + 40, 710), OL, 0)
+    for x, h in ((300, 140), (560, 100)):
+        R(d, (x - 10, h, x + 10, 600), (90, 58, 30, 255), 8)
+        P(d, [(x - 130, h + 60), (x + 130, h + 60), (x + 110, h + 220), (x - 110, h + 220)], (245, 240, 225, 255), 10)
+        P(d, [(x - 120, h + 290), (x + 120, h + 290), (x + 100, h + 440), (x - 100, h + 440)], (245, 240, 225, 255), 10)
+    P(d, [(310, 100), (420, 130), (310, 160)], (222, 50, 50, 255), 8)
+
+def edsel(d, s):
+    body = (232, 190, 70, 255); wh = (245, 245, 240, 255)
+    P(d, [(40, 600), (60, 500), (250, 470), (330, 360), (590, 360), (680, 470), (820, 440), (860, 470), (860, 600)], body)
+    P(d, [(350, 460), (390, 385), (470, 385), (470, 460)], (110, 170, 220, 255), 10)
+    P(d, [(495, 460), (495, 385), (575, 385), (640, 460)], (110, 170, 220, 255), 10)
+    d.line([(80, 530), (820, 520)], fill=wh, width=16)
+    E(d, (20, 470, 120, 610), (200, 200, 205, 255), 12); E(d, (45, 500, 95, 580), OL, 0)
+    for cx in (210, 690):
+        E(d, (cx - 85, 525, cx + 85, 695), (34, 34, 34, 255), 14); E(d, (cx - 50, 560, cx + 50, 660), wh, 10)
+    d.line([(20, 710), (880, 710)], fill=OL, width=12)
+
+def quill(d, s):
+    R(d, (160, 160, 640, 780), (250, 244, 225, 255), 14, 10)
+    for y in range(260, 720, 80): d.line([(220, y), (580, y)], fill=(150, 150, 160, 255), width=10)
+    P(d, [(560, 700), (820, 120), (860, 160), (600, 720)], (250, 250, 250, 255), 12)
+    d.line([(580, 710), (520, 800)], fill=OL, width=14)
+
 ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle, swords=swords, flag=flag, book=book, fan=fan, f1=f1, wave=wave, pancakes=pancakes, tank=tank, leak=leak, paint=paint, clipboard=clipboard,
              calendar=calendar, boom=boom, runner=runner, rails=rails, harbor=harbor, gavel=gavel,
              carA=lambda d, s: car(d, s, "A"), carB=lambda d, s: car(d, s, "B"), drop=drop, alu=alu,
              scale=scale, engine=engine, wind=wind, trophy=trophy, seats=seats, tag=tag,
              thermo=thermo, poison=poison, apple=apple, dog=dog, oldcar=oldcar, well=well, medal=medal, sleep=sleep, dice=dice,
              p34=p34, p34air=lambda d, s: p34(d, s, True), tyre=tyre, porthole=porthole,
-             whale=whale, dynamite=dynamite, blubber=blubber, crushed=crushed, trees=trees, tv=tv)
+             whale=whale, dynamite=dynamite, blubber=blubber, crushed=crushed, trees=trees, tv=tv,
+             pig=pig, potato=potato, cannon=cannon, warship=warship, edsel=edsel, quill=quill)
 
-FIT = {'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
+FIT = {'edsel', 'warship', 'pig', 'cannon', 'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
 
 def icon(name, **kw):
     im = canvas(900); d = ImageDraw.Draw(im)

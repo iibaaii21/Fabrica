@@ -323,10 +323,10 @@ def seats(d, s):
         R(d, (x - 20, 540, x + 200, 680), (60, 60, 70, 255), 14, 30)
         R(d, (x + 40, 140, x + 140, 210), (60, 60, 70, 255), 12, 20)
 
-def tag(d, s):
+def tag(d, s, cur="£"):
     P(d, [(160, 300), (560, 300), (780, 520), (560, 740), (160, 740)], (255, 214, 0, 255))
     E(d, (220, 480, 300, 560), (246, 233, 211, 255), 12)
-    T(d, (460, 520), "£", 230, fill=(30, 30, 30), stroke=0)
+    T(d, (460, 520), cur, 230, fill=(30, 30, 30), stroke=0)
 
 def bucket(d, s):
     P(d, [(250, 300), (650, 300), (600, 760), (300, 760)], (154, 99, 50, 255))
@@ -592,6 +592,38 @@ def quill(d, s):
     P(d, [(560, 700), (820, 120), (860, 160), (600, 720)], (250, 250, 250, 255), 12)
     d.line([(580, 710), (520, 800)], fill=OL, width=14)
 
+def clock(d, s):
+    E(d, (130, 130, 770, 770), (222, 50, 50, 255), 16); E(d, (180, 180, 720, 720), (245, 245, 245, 255), 12)
+    for i in range(12):
+        a = math.radians(i * 30); d.line([(450 + 230 * math.sin(a), 450 - 230 * math.cos(a)), (450 + 260 * math.sin(a), 450 - 260 * math.cos(a))], fill=OL, width=14)
+    d.line([(450, 450), (450, 250)], fill=OL, width=20); d.line([(450, 450), (330, 540)], fill=OL, width=20)
+    E(d, (425, 425, 475, 475), (222, 50, 50, 255), 8); R(d, (400, 60, 500, 130), (222, 50, 50, 255), 12, 10)
+
+def sunk(d, s):
+    R(d, (20, 560, 880, 860), (60, 120, 200, 255), 12, 20)
+    d.line([(330, 600), (280, 150)], fill=OL, width=34); d.line([(330, 600), (280, 150)], fill=(90, 58, 30, 255), width=18)
+    d.line([(570, 600), (610, 260)], fill=OL, width=34); d.line([(570, 600), (610, 260)], fill=(90, 58, 30, 255), width=18)
+    P(d, [(200, 230), (340, 210), (350, 320), (215, 340)], (245, 240, 225, 255), 10)
+    for x in (150, 450, 720): d.arc((x - 70, 590, x + 70, 650), 180, 360, fill=(235, 245, 255, 255), width=12)
+
+def delorean(d, s, open_=False):
+    st = (184, 190, 198, 255); gl = (90, 120, 144, 255)
+    P(d, [(30, 610), (50, 520), (300, 480), (390, 360), (590, 360), (700, 470), (870, 500), (870, 610)], st)
+    P(d, [(410, 470), (450, 385), (570, 385), (640, 470)], gl, 10)
+    d.line([(40, 560), (860, 560)], fill=(42, 42, 46, 255), width=18)
+    for i in range(5): d.line([(650 + i * 25, 420 + i * 12), (720 + i * 25, 420 + i * 12)], fill=OL, width=8)
+    if open_:
+        P(d, [(420, 380), (330, 120), (420, 90), (540, 370)], st, 12); P(d, [(400, 330), (350, 170), (410, 150), (490, 330)], gl, 8)
+    for cx in (200, 700):
+        E(d, (cx - 85, 535, cx + 85, 705), (34, 34, 34, 255), 14); E(d, (cx - 45, 575, cx + 45, 665), st, 10)
+    d.line([(20, 715), (880, 715)], fill=OL, width=12)
+
+def battery(d, s):
+    R(d, (150, 300, 750, 720), (58, 58, 62, 255), 16, 20); R(d, (130, 260, 770, 330), (85, 85, 90, 255), 12, 10)
+    R(d, (230, 190, 330, 260), (222, 50, 50, 255), 12, 6); R(d, (570, 190, 670, 260), (40, 40, 40, 255), 12, 6)
+    R(d, (250, 450, 650, 600), (222, 50, 50, 255), 10, 14); T(d, (450, 525), "0 %", 110, stroke=8)
+    P(d, [(800, 60), (700, 260), (770, 260), (720, 420), (860, 200), (790, 200)], (255, 212, 0, 255), 10)
+
 ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle, swords=swords, flag=flag, book=book, fan=fan, f1=f1, wave=wave, pancakes=pancakes, tank=tank, leak=leak, paint=paint, clipboard=clipboard,
              calendar=calendar, boom=boom, runner=runner, rails=rails, harbor=harbor, gavel=gavel,
              carA=lambda d, s: car(d, s, "A"), carB=lambda d, s: car(d, s, "B"), drop=drop, alu=alu,
@@ -599,13 +631,15 @@ ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle
              thermo=thermo, poison=poison, apple=apple, dog=dog, oldcar=oldcar, well=well, medal=medal, sleep=sleep, dice=dice,
              p34=p34, p34air=lambda d, s: p34(d, s, True), tyre=tyre, porthole=porthole,
              whale=whale, dynamite=dynamite, blubber=blubber, crushed=crushed, trees=trees, tv=tv,
-             pig=pig, potato=potato, cannon=cannon, warship=warship, edsel=edsel, quill=quill)
+             pig=pig, potato=potato, cannon=cannon, warship=warship, edsel=edsel, quill=quill,
+             clock=clock, sunk=sunk, delorean=delorean, deloreanopen=lambda d, s: delorean(d, s, True), battery=battery)
 
-FIT = {'edsel', 'warship', 'pig', 'cannon', 'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
+FIT = {'delorean', 'deloreanopen', 'sunk', 'edsel', 'warship', 'pig', 'cannon', 'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
 
 def icon(name, **kw):
     im = canvas(900); d = ImageDraw.Draw(im)
     if name == "calendar": calendar(d, 900, kw.get("cal1", "15"), kw.get("cal2", "ENE"))
+    elif name == "tag": tag(d, 900, kw.get("cur", "£"))
     elif name in ("clr", "clrfly", "clrair"):
         im = clr(d, 900, fly=(name == "clrfly"))
         if name == "clrair":

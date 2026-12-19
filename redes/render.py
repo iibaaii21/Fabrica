@@ -179,7 +179,7 @@ class Video:
             b = dyn["bars"]; p = min(lt / 1.6, 1); p = 1 - (1 - p) ** 2
             base = 1170; hmax = 620
             for j, (val, lab, col, x) in enumerate([(b["a"], b["la"], (200, 206, 214), 300), (b["b"], b["lb"], (164, 190, 168), 780)]):
-                h = max(14, hmax * (val / b["b"]) * p)
+                h = max(14, hmax * (val / max(b["a"], b["b"])) * p)
                 d.rounded_rectangle((x - 140, base - h, x + 140, base), 16, fill=col, outline=OL, width=12)
                 ti = text_img(fmt(val * p), 92, YEL, 12); layer.alpha_composite(ti, (int(x - ti.width / 2), int(base - h - ti.height - 10)))
                 li = text_img(lab, 80, (255, 255, 255), 10); layer.alpha_composite(li, (int(x - li.width / 2), base + 20))

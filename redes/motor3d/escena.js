@@ -177,9 +177,9 @@ const ICONS = {
   trophy: () => { const g = new THREE.Group(); g.add(at(M(0xF0BE28, C(1.0, 0.5, 1.4)), 0, 0.6, 0)); g.add(at(M(0xF0BE28, C(0.15, 0.15, 0.7)), 0, -0.4, 0));
     g.add(at(M(0x96643C, B(1.4, 0.5, 1.0)), 0, -0.9, 0)); for (const x of [-1, 1]) g.add(rot(at(M(0xF0BE28, new THREE.TorusGeometry(0.35, 0.08, 8, 20)), x * 1.0, 0.7, 0), 0, 0, 0)); return g; },
   seats: () => { const g = new THREE.Group(); for (const x of [-0.75, 0.75]) { g.add(at(M(0x3C3C46, B(1.1, 0.35, 1.0)), x, -0.6, 0)); g.add(rot(at(M(0x3C3C46, B(1.0, 1.6, 0.3)), x, 0.3, -0.45), -0.15, 0, 0)); g.add(at(M(0x3C3C46, B(0.6, 0.35, 0.25)), x, 1.25, -0.55)); } return g; },
-  tag: () => { const g = new THREE.Group(); const sh = new THREE.Shape([[-1.2, -0.8], [0.6, -0.8], [1.3, 0], [0.6, 0.8], [-1.2, 0.8]].map(p => new THREE.Vector2(p[0], p[1])));
+  tag: (sc = {}) => { const g = new THREE.Group(); const sh = new THREE.Shape([[-1.2, -0.8], [0.6, -0.8], [1.3, 0], [0.6, 0.8], [-1.2, 0.8]].map(p => new THREE.Vector2(p[0], p[1])));
     g.add(M(0xFFD600, new THREE.ExtrudeGeometry(sh, { depth: 0.15, bevelEnabled: false })));
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: textTex('£', '#1e1e1e', null, 256, 256, 200), transparent: true })); at(t, 0, 0, 0.17); g.add(t); return g; },
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: textTex(sc.cur || '£', '#1e1e1e', null, 256, 256, 200), transparent: true })); at(t, 0, 0, 0.17); g.add(t); return g; },
   // --- cubo de madera (Guerra del Cubo)
   bucket: () => { const g = new THREE.Group(); g.add(at(M(0x9A6332, C(1.15, 0.85, 1.9, 14)), 0, 0, 0));
     for (const y of [-0.6, 0.55]) g.add(at(M(0x5A5F66, C(1.18 - (y + 0.95) * 0.08, 1.18 - (y + 0.95) * 0.08, 0.16, 32)), 0, y, 0));
@@ -286,6 +286,39 @@ ICONS.trees = () => { const g = new THREE.Group();
 ICONS.tv = () => { const g = new THREE.Group(); g.add(at(M(0x3A3A3A, B(3.6, 2.6, 0.6)), 0, 0, 0)); g.add(at(M(0x7EC8F0, B(3.0, 2.0, 0.05), 0), 0, 0, 0.32));
   for (const s of [-1, 1]) g.add(rot(at(M(0x222222, C(0.04, 0.04, 1.5), 0), s * 0.5, 1.9, 0), 0, 0, -s * 0.5));
   const l = label('EN DIRECTO', 2.2, '#FFFFFF', '#DE3232'); at(l, 0, -0.6, 0.36); g.add(l); return g; };
+
+// ---- Zanzíbar 1896 y DeLorean
+ICONS.clock = () => { const g = new THREE.Group(); g.add(rot(at(M(0xF2F2F2, C(1.6, 1.6, 0.35, 48)), 0, 0, 0), Math.PI / 2, 0, 0));
+  g.add(rot(at(M(0xDE3232, new THREE.TorusGeometry(1.6, 0.16, 12, 48)), 0, 0, 0.05), 0, 0, 0));
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.add(at(M(0x141414, B(0.1, 0.28, 0.05), 0), Math.sin(a) * 1.25, Math.cos(a) * 1.25, 0.2)); }
+  g.add(rot(at(M(0x141414, B(0.12, 1.1, 0.06), 0), 0.0, 0.5, 0.24), 0, 0, 0)); g.add(rot(at(M(0x141414, B(0.12, 0.8, 0.06), 0), -0.3, -0.15, 0.26), 0, 0, -2.2));
+  g.add(at(M(0xDE3232, S(0.14)), 0, 0, 0.28)); g.add(at(M(0xDE3232, C(0.25, 0.25, 0.3)), 0, 1.95, 0)); return g; };
+ICONS.warship = () => { const g = new THREE.Group(); const hull = 0x6E4626, sail = 0xF5F0E1;
+  g.add(at(M(hull, B(4.6, 0.9, 1.4)), 0, -0.8, 0)); g.add(rot(at(M(hull, new THREE.ConeGeometry(0.7, 1.2, 4)), 2.8, -0.8, 0), 0, 0, -Math.PI / 2));
+  g.add(at(M(0xF0C83C, B(4.62, 0.12, 1.42), 0), 0, -0.55, 0)); for (let i = 0; i < 5; i++) g.add(at(M(0x141414, B(0.3, 0.22, 0.05), 0), -1.6 + i * 0.8, -0.85, 0.72));
+  for (const [x, h] of [[-1.0, 3.0], [1.0, 2.5]]) { g.add(at(M(0x5A3A1E, C(0.07, 0.07, h)), x, -0.3 + h / 2, 0));
+    g.add(at(M(sail, B(1.5, 0.9, 0.06)), x, 0.5, 0.05)); g.add(at(M(sail, B(1.2, 0.8, 0.06)), x, 1.5, 0.05)); }
+  g.add(at(M(0xDE3232, B(0.5, 0.3, 0.04)), -0.75, 2.6, 0)); const o = new THREE.Group(); o.add(g); rot(g, 0, -0.35, 0); return o; };
+ICONS.sunk = () => { const g = new THREE.Group(); g.add(at(M(0x3C78C8, B(5.4, 1.2, 3.0)), 0, -1.2, 0));
+  for (const [x, h, r] of [[-0.8, 2.4, 0.25], [0.9, 1.9, -0.2]]) { const m = at(M(0x5A3A1E, C(0.08, 0.08, h)), x, -0.6 + h / 2, 0); rot(m, 0, 0, r); g.add(m); }
+  g.add(rot(at(M(0xF5F0E1, B(0.8, 0.5, 0.05)), -1.05, 1.0, 0.05), 0, 0, 0.25));
+  for (const [x, z] of [[-1.8, 0.8], [1.6, 0.9], [0.2, 1.1]]) g.add(at(M(0xBFE8F8, S(0.22), 0.02), x, -0.55, z)); return g; };
+ICONS.delorean = (sc, open = false) => { const g = new THREE.Group(); const st = 0xB8BEC6, dk = 0x2A2A2E, gl = 0x5A7890;
+  g.add(at(M(st, B(4.4, 0.7, 1.9)), 0, 0, 0)); g.add(rot(at(M(st, B(1.4, 0.35, 1.9)), -2.45, -0.08, 0), 0, 0, 0.12));
+  const cab = new THREE.Shape([[-1.0, 0], [-0.2, 0.75], [0.9, 0.75], [1.5, 0]].map(p => new THREE.Vector2(p[0], p[1])));
+  g.add(at(M(st, new THREE.ExtrudeGeometry(cab, { depth: 1.7, bevelEnabled: false })), -0.1, 0.35, -0.85));
+  g.add(at(M(gl, B(0.9, 0.5, 1.72), 0), -0.15, 0.68, 0)); for (let i = 0; i < 5; i++) g.add(at(M(dk, B(0.08, 0.04, 1.6), 0), 1.45 + i * 0.12, 0.55 - i * 0.07, 0));
+  g.add(at(M(dk, B(4.42, 0.12, 1.92), 0), 0, -0.25, 0)); g.add(at(M(dk, B(0.06, 0.3, 1.6), 0), -2.82, 0.0, 0));
+  for (const [x, z] of [[-1.5, 0.95], [-1.5, -0.95], [1.4, 0.95], [1.4, -0.95]]) g.add(rot(at(M(0x222222, C(0.48, 0.48, 0.35)), x, -0.35, z), Math.PI / 2, 0, 0));
+  if (open) for (const z of [1, -1]) { const d = new THREE.Group(); d.add(at(M(st, B(1.5, 0.07, 1.2)), 0, 0, z * 0.6)); d.add(at(M(gl, B(1.0, 0.08, 0.6), 0), 0, 0.01, z * 0.4));
+    at(d, 0.2, 1.12, 0); rot(d, z * -0.85, 0, 0); g.add(d); }
+  const o = new THREE.Group(); o.add(g); rot(g, 0.3, -0.6, 0); return o; };
+ICONS.deloreanopen = (sc) => ICONS.delorean(sc, true);
+ICONS.battery = () => { const g = new THREE.Group(); g.add(at(M(0x3A3A3E, B(2.6, 1.8, 1.4)), 0, 0, 0)); g.add(at(M(0x55555A, B(2.7, 0.25, 1.5)), 0, 0.95, 0));
+  g.add(at(M(0xDE3232, C(0.2, 0.2, 0.35)), -0.8, 1.2, 0)); g.add(at(M(0x141414, C(0.2, 0.2, 0.35)), 0.8, 1.2, 0));
+  const l = label('0 %', 1.6, '#FFFFFF', '#DE3232'); at(l, 0, -0.1, 0.72); g.add(l);
+  const bolt = new THREE.Shape([[0, 0.6], [-0.35, -0.05], [-0.05, -0.05], [-0.2, -0.6], [0.35, 0.1], [0.05, 0.1]].map(p => new THREE.Vector2(p[0], p[1])));
+  g.add(at(M(0xFFD400, new THREE.ExtrudeGeometry(bolt, { depth: 0.1, bevelEnabled: false })), 1.6, 1.4, 0.2, 1.2)); return g; };
 function build(name, sc) { if (ICONS[name]) return ICONS[name](sc); return label((sc.cap || name || '').toUpperCase().slice(0, 18), 3); }
 
 // ------------------------------------------------------------- MONTAJE

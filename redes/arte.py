@@ -624,6 +624,60 @@ def battery(d, s):
     R(d, (250, 450, 650, 600), (222, 50, 50, 255), 10, 14); T(d, (450, 525), "0 %", 110, stroke=8)
     P(d, [(800, 60), (700, 260), (770, 260), (720, 420), (860, 200), (790, 200)], (255, 212, 0, 255), 10)
 
+def eiffel(d, s):
+    br = (150, 98, 62, 255); dk = (110, 70, 40, 255)
+    P(d, [(170, 820), (360, 520), (540, 520), (730, 820), (620, 820), (450, 640), (280, 820)], br)
+    R(d, (330, 490, 570, 540), dk, 12, 6)
+    P(d, [(370, 490), (420, 300), (480, 300), (530, 490)], br)
+    d.line([(395, 470), (505, 330)], fill=dk, width=10); d.line([(505, 470), (395, 330)], fill=dk, width=10)
+    R(d, (395, 280, 505, 310), dk, 10, 4)
+    P(d, [(420, 280), (445, 120), (455, 120), (480, 280)], br)
+    d.line([(450, 120), (450, 60)], fill=OL, width=12)
+    R(d, (120, 815, 780, 845), (92, 154, 72, 255), 10, 8)
+
+def banknote(d, s):
+    g, g2 = (120, 190, 110, 255), (80, 150, 80, 255)
+    for i, (x, y) in enumerate([(120, 200), (170, 290), (220, 380)]):
+        R(d, (x, y, x + 560, y + 300), g, 14, 16); R(d, (x + 30, y + 30, x + 530, y + 270), g2, 8, 10)
+        E(d, (x + 200, y + 70, x + 360, y + 230), g, 10)
+        T(d, (x + 280, y + 150), "$", 110, fill=(40, 90, 40), stroke=0)
+
+def cashbox(d, s):
+    wd = (140, 82, 44, 255)
+    R(d, (130, 330, 770, 720), wd, 16, 20)
+    for y in (420, 520, 620): d.line([(160, y), (740, y)], fill=(110, 62, 30, 255), width=8)
+    for x in (300, 600): E(d, (x - 70, 400, x + 70, 540), (220, 180, 60, 255), 12); d.line([(x, 470), (x + 45, 430)], fill=OL, width=10)
+    E(d, (100, 560, 220, 680), (90, 90, 96, 255), 12); d.line([(160, 620), (70, 520)], fill=OL, width=16)
+    R(d, (300, 230, 600, 340), (120, 190, 110, 255), 12, 8); T(d, (450, 285), "$", 80, fill=(40, 90, 40), stroke=0)
+
+def prison(d, s):
+    R(d, (130, 140, 770, 780), (120, 124, 130, 255), 16, 10)
+    R(d, (190, 200, 710, 720), (40, 40, 48, 255), 12, 6)
+    for x in range(250, 700, 90): R(d, (x, 190, x + 26, 730), (170, 176, 186, 255), 8)
+    R(d, (180, 420, 720, 450), (170, 176, 186, 255), 8)
+
+def racer(d, s, col=(40, 90, 200, 255), num="1"):
+    P(d, [(40, 600), (70, 520), (300, 470), (400, 390), (580, 390), (700, 470), (860, 490), (860, 600)], col)
+    P(d, [(420, 470), (450, 410), (560, 410), (620, 470)], (110, 170, 220, 255), 10)
+    d.line([(60, 540), (850, 540)], fill=(255, 255, 255, 255), width=26) if col[2] > 150 else None
+    E(d, (300, 470, 420, 590), (255, 255, 255, 255), 10); T(d, (360, 530), num, 70, fill=(20, 20, 20), stroke=0)
+    for cx in (200, 700):
+        E(d, (cx - 85, 525, cx + 85, 695), (34, 34, 34, 255), 14); E(d, (cx - 40, 570, cx + 40, 650), (190, 190, 190, 255), 10)
+    d.line([(20, 710), (880, 710)], fill=OL, width=12)
+
+def chkflag(d, s):
+    R(d, (180, 120, 210, 800), (90, 58, 30, 255), 10)
+    R(d, (210, 140, 740, 500), (255, 255, 255, 255), 14)
+    for i in range(6):
+        for j in range(4):
+            if (i + j) % 2: d.rectangle((214 + i * 87, 144 + j * 88, 214 + (i + 1) * 87, 144 + (j + 1) * 88), fill=OL)
+    d.rectangle((210, 140, 740, 500), outline=OL, width=14)
+
+def camera(d, s):
+    R(d, (120, 280, 780, 700), (58, 58, 62, 255), 16, 40); R(d, (300, 200, 520, 290), (58, 58, 62, 255), 14, 14)
+    E(d, (300, 340, 600, 640), (200, 205, 212, 255), 14); E(d, (360, 400, 540, 580), (60, 110, 170, 255), 12)
+    E(d, (400, 430, 450, 480), (255, 255, 255, 255), 0); R(d, (640, 320, 730, 380), (255, 214, 0, 255), 10, 8)
+
 ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle, swords=swords, flag=flag, book=book, fan=fan, f1=f1, wave=wave, pancakes=pancakes, tank=tank, leak=leak, paint=paint, clipboard=clipboard,
              calendar=calendar, boom=boom, runner=runner, rails=rails, harbor=harbor, gavel=gavel,
              carA=lambda d, s: car(d, s, "A"), carB=lambda d, s: car(d, s, "B"), drop=drop, alu=alu,
@@ -632,9 +686,11 @@ ICONS = dict(flee=lambda d, s: runner(d, s, False), bucket=bucket, castle=castle
              p34=p34, p34air=lambda d, s: p34(d, s, True), tyre=tyre, porthole=porthole,
              whale=whale, dynamite=dynamite, blubber=blubber, crushed=crushed, trees=trees, tv=tv,
              pig=pig, potato=potato, cannon=cannon, warship=warship, edsel=edsel, quill=quill,
-             clock=clock, sunk=sunk, delorean=delorean, deloreanopen=lambda d, s: delorean(d, s, True), battery=battery)
+             clock=clock, sunk=sunk, delorean=delorean, deloreanopen=lambda d, s: delorean(d, s, True), battery=battery,
+             eiffel=eiffel, banknote=banknote, cashbox=cashbox, prison=prison, chkflag=chkflag, camera=camera,
+             gt40=lambda d, s: racer(d, s), gt40b=lambda d, s: racer(d, s, num='2'), redcar=lambda d, s: racer(d, s, (210, 40, 40, 255), '7'))
 
-FIT = {'delorean', 'deloreanopen', 'sunk', 'edsel', 'warship', 'pig', 'cannon', 'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
+FIT = {'gt40', 'gt40b', 'redcar', 'delorean', 'deloreanopen', 'sunk', 'edsel', 'warship', 'pig', 'cannon', 'whale', 'crushed', 'clr', 'clrfly', 'clrair', 'p34', 'p34air', 'oldcar', 'tyre', 'porthole', 'dog', 'sleep', 'dice'}
 
 def icon(name, **kw):
     im = canvas(900); d = ImageDraw.Draw(im)

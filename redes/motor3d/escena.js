@@ -31,7 +31,7 @@ function textTex(txt, col = '#FFD400', bg = null, w = 1024, h = 256, fs = 150) {
   if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
   x.font = `bold ${fs}px Poppins, Arial Black, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
   while (x.measureText(txt).width > w * 0.9 && fs > 30) { fs -= 8; x.font = `bold ${fs}px Poppins, Arial Black, sans-serif`; }
-  x.lineWidth = fs * 0.14; x.strokeStyle = '#141414'; x.strokeText(txt, w / 2, h / 2); x.fillStyle = col; x.fillText(txt, w / 2, h / 2);
+  x.lineWidth = fs * 0.14; x.strokeStyle = '#141414'; if (!/^#(1|3B)/i.test(col)) x.strokeText(txt, w / 2, h / 2); x.fillStyle = col; x.fillText(txt, w / 2, h / 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function label(txt, w = 2.2, col = '#3B2A1F', bg = '#F0E1BE') {
@@ -319,6 +319,67 @@ ICONS.battery = () => { const g = new THREE.Group(); g.add(at(M(0x3A3A3E, B(2.6,
   const l = label('0 %', 1.6, '#FFFFFF', '#DE3232'); at(l, 0, -0.1, 0.72); g.add(l);
   const bolt = new THREE.Shape([[0, 0.6], [-0.35, -0.05], [-0.05, -0.05], [-0.2, -0.6], [0.35, 0.1], [0.05, 0.1]].map(p => new THREE.Vector2(p[0], p[1])));
   g.add(at(M(0xFFD400, new THREE.ExtrudeGeometry(bolt, { depth: 0.1, bevelEnabled: false })), 1.6, 1.4, 0.2, 1.2)); return g; };
+// ---- oso Wojtek (1942-1947) y Peel P50 (1962)
+ICONS.bear = (sc, o = {}) => { const g = new THREE.Group(); const br = o.col || 0x8A5A34, mu = o.col || 0xD9B482, dk = o.col ? 0x6E4A1E : 0x141414;
+  g.add(at(M(br, S(1.1)), 0, -0.7, 0, 1, 1.2, 0.9)); g.add(at(M(mu, S(0.8), 0), 0, -0.75, 0.42, 0.95, 1.15, 0.75));
+  for (const x of [-1, 1]) { g.add(at(M(br, S(0.45)), x * 0.65, -1.95, 0.25, 1, 0.8, 1.3)); g.add(at(M(br, S(0.3)), x * 0.68, 1.95, 0)); g.add(at(M(mu, S(0.17), 0), x * 0.68, 1.95, 0.22));
+    const up = o.salute && x > 0; const a = new THREE.Group(); a.add(at(M(br, C(0.27, 0.33, 1.3)), 0, -0.55, 0)); a.add(at(M(br, S(0.34)), 0, -1.2, 0));
+    if (o.hold) { at(a, x * 0.9, 0.05, 0.3); rot(a, -1.25, 0, 0); } else if (up) { at(a, 1.0, 0.15, 0.3); rot(a, -0.3, 0, 2.5); } else { at(a, x * 0.95, 0.15, 0.1); rot(a, 0, 0, x * 0.45); }
+    g.add(a); g.add(at(M(dk, S(0.12), 0), x * 0.36, 1.45, 0.86)); if (!o.col) g.add(at(M(0xffffff, S(0.045), 0), x * 0.36 + 0.04, 1.5, 0.97)); }
+  g.add(at(M(br, S(0.95)), 0, 1.25, 0)); g.add(at(M(mu, S(0.42), 0.04), 0, 1.02, 0.8, 1.1, 0.8, 0.8)); g.add(at(M(dk, S(0.15), 0), 0, 1.18, 1.12, 1.3, 0.9, 0.8));
+  g.add(at(M(dk, B(0.3, 0.05, 0.05), 0), 0, 0.88, 1.12));
+  return g; };
+const helmet = () => { const h = at(M(0x5E6B3A, new THREE.SphereGeometry(1.0, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2)), 0, 1.72, 0, 1.0, 0.75, 1.0); h.add(at(M(0x5E6B3A, C(1.15, 1.2, 0.1)), 0, 0, 0)); return h; };
+const shell = (s = 1) => { const g = new THREE.Group(); g.add(at(M(0xD8A83A, C(0.3, 0.3, 1.2)), 0, -0.3, 0)); g.add(at(M(0x5E6B3A, C(0.28, 0.3, 0.5)), 0, 0.55, 0)); g.add(at(M(0x5E6B3A, new THREE.ConeGeometry(0.28, 0.6, 24)), 0, 1.08, 0)); g.scale.setScalar(s); return g; };
+ICONS.bearsoldier = (sc) => { const g = ICONS.bear(sc, { salute: true }); g.add(helmet()); return g; };
+ICONS.bearcrate = (sc) => { const g = ICONS.bear(sc, { hold: true }); g.add(helmet()); const c = new THREE.Group(); c.add(M(0xA87A42, B(2.3, 1.0, 1.0)));
+  for (const y of [-0.35, 0.35]) c.add(at(M(0x7A5228, B(2.34, 0.12, 1.04), 0), 0, y, 0)); const l = label('MUNICIÓN', 1.7, '#141414', '#E2C58E'); at(l, 0, 0, 0.53); c.add(l);
+  for (const x of [-0.6, 0, 0.6]) c.add(at(shell(0.38), x, 0.55, 0)); at(c, 0, -0.5, 1.65); g.add(c); return g; };
+ICONS.bearshower = (sc) => { const g = ICONS.bear(sc, { salute: true }); g.add(at(M(0x9AA4AE, C(0.09, 0.09, 6.2)), -2.0, 0.6, -0.3)); g.add(rot(at(M(0x9AA4AE, C(0.09, 0.09, 2.0)), -1.0, 3.6, -0.3), 0, 0, Math.PI / 2));
+  g.add(at(M(0xC8CED6, C(0.2, 0.75, 0.4)), 0, 3.4, -0.1)); for (let i = 0; i < 14; i++) g.add(at(M(0x4FA8E8, S(0.11, 10), 0.08), -0.9 + (i * 0.37) % 1.9, 3.0 - (i * 0.53) % 3.6, 0.6 + (i % 3) * 0.3, 0.7, 1.7, 0.7));
+  g.add(at(M(0x5FB4EC, C(2.0, 2.0, 0.12)), 0, -2.3, 0)); return g; };
+ICONS.beartruck = (sc) => { const g = new THREE.Group(); const gr = 0x5E6B3A; g.add(at(M(gr, B(2.6, 1.0, 1.9)), 1.5, 0, 0)); g.add(at(M(gr, B(1.4, 0.75, 1.7)), -1.9, -0.12, 0)); g.add(at(M(gr, B(1.3, 0.3, 1.9)), -0.5, -0.35, 0));
+  g.add(at(M(0xB7A878, B(2.5, 1.3, 1.8)), 1.55, 1.1, 0)); g.add(at(M(gr, B(0.12, 1.0, 1.8)), -1.15, 0.6, 0)); g.add(at(M(0xA9D4F0, B(0.13, 0.65, 1.5), 0), -1.16, 0.7, 0));
+  const b = ICONS.bear(sc); at(b, -0.45, 1.0, 0.1, 0.62); rot(b, 0, -0.35, 0); g.add(b);
+  for (const x of [-1.9, 0.9, 2.2]) for (const z of [0.95, -0.95]) { g.add(rot(at(M(0x222222, C(0.55, 0.55, 0.4)), x, -0.65, z), Math.PI / 2, 0, 0)); g.add(rot(at(M(0x9AA4AE, C(0.22, 0.22, 0.42), 0), x, -0.65, z), Math.PI / 2, 0, 0)); }
+  g.add(at(M(0xFFE478, S(0.2)), -2.65, -0.05, 0.55)); const o = new THREE.Group(); o.add(g); rot(g, 0.12, 0.35, 0); return o; };
+ICONS.milkbottle = () => { const g = new THREE.Group(); g.add(at(M(0xFBF6E8, C(0.8, 0.8, 2.2)), 0, -0.5, 0)); g.add(at(M(0xFBF6E8, C(0.3, 0.8, 0.6)), 0, 0.9, 0)); g.add(at(M(0xCFE6EE, C(0.3, 0.3, 0.7)), 0, 1.5, 0)); g.add(at(M(0xE8A070, S(0.33)), 0, 1.95, 0, 1, 1.3, 1));
+  const l = label('VODKA', 1.45, '#DE3232', '#FFFFFF'); at(l, 0, -0.2, 0.82); g.add(l); const x = rot(at(M(0xDE3232, B(1.5, 0.1, 0.04), 0), 0, -0.2, 0.9), 0, 0, 0.2); g.add(x);
+  const m = label('LECHE', 1.3, '#141414', '#FFFFFF'); at(m, 0, -0.95, 0.85); g.add(m); return g; };
+ICONS.troopship = () => { const g = new THREE.Group(); const gy = 0x7C8894; const sh = new THREE.Shape([[-2.9, 0.5], [2.6, 0.5], [2.3, -0.6], [-2.2, -0.6]].map(p => new THREE.Vector2(p[0], p[1])));
+  g.add(at(M(gy, new THREE.ExtrudeGeometry(sh, { depth: 1.4, bevelEnabled: false })), 0, 0, -0.7)); g.add(at(M(0xDDE2E6, B(2.8, 0.6, 1.1)), 0.1, 0.8, 0)); g.add(at(M(0xDDE2E6, B(1.4, 0.5, 0.9)), -0.4, 1.35, 0));
+  for (const x of [0.2, 1.0]) { g.add(at(M(0xC0392B, C(0.24, 0.24, 1.0)), x, 1.8, 0)); g.add(at(M(0x222222, C(0.25, 0.25, 0.2), 0.02), x, 2.3, 0)); }
+  for (let i = 0; i < 6; i++) g.add(rot(at(M(0xA9D4F0, C(0.11, 0.11, 0.08)), -1.7 + i * 0.7, 0.1, 0.72), Math.PI / 2, 0, 0)); g.add(at(M(0x3C78C8, B(6.4, 0.4, 2.6)), 0, -0.75, 0)); const o = new THREE.Group(); o.add(g); rot(g, 0.1, 0.25, 0); return o; };
+ICONS.paybook = (sc) => { const g = new THREE.Group(); g.add(M(0x5E6B3A, B(2.6, 3.3, 0.25))); g.add(at(M(0xF5ECD6, B(2.3, 3.0, 0.05), 0), 0, 0, 0.13)); const b = ICONS.bear(sc); at(b, 0, -0.45, 0.2, 0.36, 0.36, 0.1); g.add(b);
+  const l = label('SOLDADO', 2.0, '#141414', '#F5ECD6'); at(l, 0, 1.15, 0.18); g.add(l); return g; };
+ICONS.bearbadge = (sc) => { const g = new THREE.Group(); g.add(rot(at(M(0xDE3232, C(2.3, 2.3, 0.3, 48)), 0, 0, -0.3), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xF5F0E1, C(2.0, 2.0, 0.34, 48), 0), 0, 0, -0.28), Math.PI / 2, 0, 0));
+  const b = ICONS.bear(sc, { hold: true }); at(b, 0, 0, 0.25, 0.68, 0.68, 0.4); g.add(b); const s = shell(0.85); at(s, 0.15, 0, 1.0); rot(s, 0, 0, -0.7); g.add(s); return g; };
+ICONS.bearstatue = (sc) => { const g = new THREE.Group(); const b = ICONS.bear(sc, { col: 0xB98A3E }); at(b, 0, 0.9, 0); g.add(b); g.add(at(M(0xB9AE9C, B(3.0, 1.1, 2.2)), 0, -2.0, 0)); const l = label('WOJTEK', 2.2, '#141414', '#E8DFCB'); at(l, 0, -2.0, 1.14); g.add(l); return g; };
+const peelCar = (front) => { const g = new THREE.Group(); const w = 0x3FA0E0, dk = 0x222222, gl = 0xCDEBFA;
+  // morro hacia -x; largo 2.74, ancho 2, alto 2.4 (proporciones reales)
+  const pr = new THREE.Shape(); pr.moveTo(-1.35, 0); pr.lineTo(-1.37, 0.75); pr.quadraticCurveTo(-1.3, 1.02, -0.95, 1.05); pr.lineTo(-0.62, 1.95); pr.quadraticCurveTo(-0.5, 2.15, -0.2, 2.15); pr.lineTo(0.75, 2.1); pr.quadraticCurveTo(1.0, 2.05, 1.08, 1.8); pr.lineTo(1.35, 0.5); pr.lineTo(1.2, 0); pr.lineTo(-1.35, 0);
+  g.add(at(M(w, new THREE.ExtrudeGeometry(pr, { depth: 1.8, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, curveSegments: 16 })), 0, 0, -0.9));
+  const win = new THREE.Shape([[-0.72, 1.1], [-0.45, 1.88], [0.72, 1.85], [0.95, 1.1]].map(p => new THREE.Vector2(p[0], p[1])));
+  for (const z of [0.95, -1.0]) g.add(at(M(gl, new THREE.ExtrudeGeometry(win, { depth: 0.05, bevelEnabled: false }), 0), 0, 0, z));
+  g.add(at(M(dk, B(0.04, 1.55, 0.03), 0), 0.98, 1.05, 0.98)); g.add(at(M(dk, B(0.04, 1.0, 0.03), 0), -0.72, 0.6, 0.98)); g.add(at(M(0xC8CED6, B(0.25, 0.08, 0.1)), -0.5, 0.85, 1.02));
+  const ws = rot(at(M(gl, B(0.05, 0.85, 1.5), 0), -0.87, 1.52, 0), 0, 0, -0.35); g.add(ws); g.add(rot(at(M(dk, B(0.04, 0.65, 0.05), 0), -0.93, 1.45, 0.1), 0.5, 0, -0.35));
+  g.add(rot(at(M(0xC8CED6, C(0.27, 0.27, 0.18)), -1.46, 0.66, 0), 0, 0, Math.PI / 2)); g.add(at(M(0xFFE88A, S(0.22), 0), -1.52, 0.66, 0, 0.5, 1, 1));
+  for (const z of [0.82, -0.82]) { g.add(rot(at(M(dk, C(0.36, 0.36, 0.26)), -0.85, -0.05, z), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xC8CED6, C(0.15, 0.15, 0.3), 0), -0.85, -0.05, z), Math.PI / 2, 0, 0)); }
+  g.add(rot(at(M(dk, C(0.36, 0.36, 0.26)), 1.0, -0.05, 0), Math.PI / 2, 0, 0));
+  const h = rot(at(M(0xDE3232, new THREE.TorusGeometry(0.3, 0.07, 10, 24, Math.PI)), 1.28, 1.15, 0), Math.PI / 2, 0, -Math.PI / 2); g.add(h);
+  const o = new THREE.Group(); o.add(g); at(g, 0, -1, 0); rot(g, 0.12, front ? 1.0 : 0.45, 0); return o; };
+ICONS.peel = () => peelCar(false); ICONS.peelfront = () => peelCar(true);
+ICONS.peelwind = () => { const g = peelCar(false); for (let i = 0; i < 4; i++) g.add(at(M(0xffffff, B(1.0 + (i % 2) * 0.5, 0.08, 0.08), 0), 2.2, -0.8 + i * 0.55, -0.9)); return g; };
+ICONS.peelturn = () => { const g = new THREE.Group(); const c = peelCar(false); rot(c.children[0], 0.1, Math.PI + 0.75, 0.2); c.scale.setScalar(1.25); g.add(c);
+  const r = new THREE.Group(); r.add(rot(at(M(0xFFD400, new THREE.TorusGeometry(2.0, 0.12, 10, 48, Math.PI * 1.3)), 0, 0, 0), 0, 0, 0.7));
+  r.add(rot(at(M(0xFFD400, new THREE.ConeGeometry(0.36, 0.8, 16)), 2.0 * Math.cos(0.6), 2.0 * Math.sin(0.6), 0), 0, 0, 0.6 + Math.PI)); rot(at(r, 0, -1.5, 0), Math.PI / 2, 0, 0); g.add(r); return g; };
+ICONS.peeldoor = () => { const g = new THREE.Group(); g.add(at(M(0xE8E2D4, B(5.0, 4.2, 0.2)), 0, 0.8, -1.9)); for (const x of [-1.6, 1.6]) { g.add(at(M(0x8A5A34, B(1.2, 2.6, 0.12)), x, 0.0, -1.75)); g.add(at(M(0xF0BE28, S(0.1)), x + 0.4, 0, -1.65)); }
+  const l = label('REUNIONES', 1.8, '#FFFFFF', '#28406E'); at(l, 0, 2.2, -1.75); g.add(l); g.add(at(M(0xB03A48, B(5.0, 0.12, 4.0)), 0, -1.42, 0)); const c = peelCar(false); at(c, 0, 0, 0.3); g.add(c); return g; };
+ICONS.gauge = () => { const g = new THREE.Group(); g.add(rot(at(M(0x222222, C(1.6, 1.6, 0.4, 48)), 0, 0, 0), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xF5F0E1, C(1.4, 1.4, 0.42, 48), 0), 0, 0, 0.01), Math.PI / 2, 0, 0));
+  for (let i = 0; i < 9; i++) { const a = -2.1 + i * 0.525; g.add(rot(at(M(i > 6 ? 0xDE3232 : 0x141414, B(0.1, 0.32, 0.04), 0), Math.sin(a) * 1.12, Math.cos(a) * 1.12, 0.24), 0, 0, -a)); }
+  g.add(rot(at(M(0xDE3232, B(0.12, 1.0, 0.06), 0), 0.3, 0.3, 0.27), 0, 0, -0.8)); g.add(at(M(0x141414, S(0.17), 0), 0, 0, 0.27)); const l = label('KM/H', 0.9, '#141414', '#F5F0E1'); at(l, 0, -0.75, 0.24); g.add(l); return g; };
+ICONS.shopbag = () => { const g = new THREE.Group(); g.add(at(M(0xC89A5E, B(1.9, 2.3, 1.1)), 0, -0.4, 0)); g.add(rot(at(M(0xE2AC62, C(0.2, 0.2, 1.8)), 0.5, 1.1, 0), 0, 0, -0.25)); g.add(at(M(0xDE3232, S(0.38)), -0.5, 0.95, 0.15)); g.add(at(M(0x5AAA50, S(0.4)), 0.0, 1.0, -0.1)); g.add(at(M(0xFFFFFF, C(0.2, 0.2, 0.9)), -0.1, 1.1, 0.3));
+  const l = label('SOLO UNA', 1.6, '#141414', '#F0E1BE'); at(l, 0, -0.4, 0.58); g.add(l); return g; };
 function build(name, sc) { if (ICONS[name]) return ICONS[name](sc); return label((sc.cap || name || '').toUpperCase().slice(0, 18), 3); }
 
 // ------------------------------------------------------------- MONTAJE
@@ -349,10 +410,10 @@ window.frame = (s) => {
     if (!s.sloth && sc.icon) { const inner = build(sc.icon, sc); const bb = new THREE.Box3().setFromObject(inner);
       const sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3()); inner.position.sub(ce);
       obj = new THREE.Group(); obj.add(inner); const bigS = sc.k === 'big' || sc.num != null;
-      obj.userData.base = Math.min((bigS ? 2.0 : 2.9) / Math.max(sz.x, sz.z * 0.8), (bigS ? 1.9 : 3.2) / sz.y); world.add(obj); } }
+      obj.userData.base = Math.min((bigS ? 2.0 : 2.9) / Math.max(sz.x, sz.z * 0.8), (bigS ? 1.9 : sc.cap ? 2.75 : 3.2) / sz.y); world.add(obj); } }
   const big = sc.k === 'big' || sc.num != null;
   if (obj) { obj.scale.setScalar(obj.userData.base * (1 + 0.25 * Math.exp(-s.lt / 0.12)));
-    obj.position.set(0, big ? 2.55 : 1.3, 0); obj.rotation.set(0.08, Math.sin(s.t * 0.6) * 0.45 + s.lt * 0.15, 0);
+    obj.position.set(0, big ? 2.75 : sc.cap ? 1.55 : 1.3, 0); obj.rotation.set(0.08, Math.sin(s.t * 0.6) * 0.45 + s.lt * 0.15, 0);
     obj.position.y += Math.sin(s.t * 2) * 0.06; }
   slothBig.visible = s.sloth;
   if (s.sloth) { poseSloth(slothBig, s.mood, s.mouth, s.blink, s.t); at(slothBig, 0, -0.2, 0); slothBig.scale.setScalar(1.1); }

@@ -1,3 +1,4 @@
+import sys
 """Dibujos por código: perezoso e iconos, estilo cartoon plano con contorno grueso."""
 import math
 from PIL import Image, ImageDraw, ImageFont
@@ -701,7 +702,8 @@ def icon(name, **kw):
         if name == "clrair":
             dd = ImageDraw.Draw(im)
             for y, l in ((300, 600), (370, 700), (230, 500)): dd.arc((60, y - 40, 60 + l, y + 120), 200, 330, fill=(70, 150, 220, 255), width=14)
-    else: ICONS[name](d, 900)
+    elif name in ICONS: ICONS[name](d, 900)
+    else: print('AVISO: icono solo 3D, no existe en 2D:', name, file=sys.stderr)
     if name in FIT:  # dibujos alargados: recortar y ampliar para llenar el lienzo
         bb = im.getbbox(); c = im.crop(bb); k = 860 / max(c.width, c.height)
         c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)

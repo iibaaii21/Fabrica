@@ -421,6 +421,59 @@ ICONS.medcar = () => { const g = new THREE.Group(); const wh = 0xF5F5F5; g.add(a
   g.add(at(M(0xDE3232, B(0.5, 0.2, 0.3)), 0.2, 1.2, 0)); g.add(at(M(0x3C78DC, S(0.12)), 0.2, 1.32, 0));
   for (const x of [-1.1, 1.1]) for (const z of [0.8, -0.8]) g.add(rot(at(M(0x222222, C(0.4, 0.4, 0.3)), x, -0.45, z), Math.PI / 2, 0, 0));
   const o = new THREE.Group(); o.add(g); rot(g, 0.25, 0.5, 0); return o; };
+// --- Mike, el pollo sin cabeza (1945) y La Jamais Contente (1899)
+const chickenBody = (headless) => { const g = new THREE.Group(); const wh = 0xF7F3EA, yl = 0xF0B428, rd = 0xD8262E;
+  g.add(at(M(wh, S(1.2)), 0, 0, 0, 1.15, 1.0, 0.95));
+  for (let i = 0; i < 4; i++) g.add(rot(at(M(wh, new THREE.ConeGeometry(0.32, 1.3, 16)), 1.25, 0.55 + i * 0.12, -0.45 + i * 0.3), 0, 0, -0.75 + i * 0.08));
+  for (const z of [0.95, -0.95]) g.add(rot(at(M(0xE8E0CE, S(0.6)), 0.1, 0.05, z, 1.3, 0.75, 0.35), 0, 0, -0.2));
+  for (const z of [0.4, -0.4]) { g.add(at(M(yl, C(0.08, 0.08, 1.0)), 0, -1.55, z)); g.add(at(M(yl, B(0.5, 0.08, 0.18)), -0.15, -2.05, z)); }
+  const neck = at(M(wh, C(0.42, 0.55, 0.9)), -0.85, 0.9, 0); rot(neck, 0, 0, 0.35); g.add(neck);
+  if (headless) { g.add(rot(at(M(0xC0393B, C(0.43, 0.43, 0.08), 0.06), -1.03, 1.34, 0), 0, 0, 0.35)); g.add(at(M(0xF7F3EA, S(0.14)), -1.1, 1.3, 0.3)); }
+  else { const h = new THREE.Group(); h.add(M(wh, S(0.55))); h.add(rot(at(M(0xF0A020, new THREE.ConeGeometry(0.15, 0.45, 12)), -0.6, -0.05, 0), 0, 0, Math.PI / 2));
+    for (let i = 0; i < 3; i++) h.add(at(M(rd, S(0.17)), -0.15 + i * 0.17, 0.55 - Math.abs(i - 1) * 0.05, 0));
+    h.add(at(M(rd, S(0.12)), -0.45, -0.35, 0, 0.8, 1.3, 0.6));
+    for (const z of [0.42, -0.42]) h.add(at(M(0x141414, S(0.08), 0), -0.25, 0.12, z)); at(h, -1.2, 1.55, 0); g.add(h); }
+  const o = new THREE.Group(); o.add(g); at(g, 0, 0.3, 0); rot(g, 0.1, -0.45, 0); return o; };
+ICONS.chicken = () => chickenBody(false); ICONS.chickenheadless = () => chickenBody(true);
+ICONS.axe = () => { const g = new THREE.Group(); g.add(rot(at(M(0x9A6332, C(0.13, 0.16, 4.2)), 0, -0.3, 0), 0, 0, -0.35));
+  const bl = new THREE.Shape([[0, -0.5], [1.4, -0.9], [1.5, 0.9], [0, 0.5]].map(p => new THREE.Vector2(p[0], p[1])));
+  const b = at(M(0xB8BEC6, new THREE.ExtrudeGeometry(bl, { depth: 0.18, bevelEnabled: false })), 0.55, 1.45, -0.09); rot(b, 0, 0, -0.35); g.add(b);
+  g.add(at(M(0x8A949E, B(3.6, 0.5, 2.0)), 0, -2.3, 0)); return g; };
+ICONS.eyedropper = () => { const g = new THREE.Group(); g.add(at(M(0xCFEAF5, C(0.28, 0.28, 2.6)), 0, -0.3, 0)); g.add(at(M(0xCFEAF5, new THREE.ConeGeometry(0.28, 0.8, 16)), 0, -2.0, 0, 1, -1, 1));
+  g.add(at(M(0xF5ECD6, C(0.24, 0.24, 1.4), 0), 0, -0.8, 0)); g.add(at(M(0xD8262E, S(0.55)), 0, 1.5, 0, 1, 1.3, 1)); g.add(at(M(0xD8262E, C(0.38, 0.38, 0.3)), 0, 1.0, 0));
+  g.add(at(M(0xF5ECD6, S(0.16), 0.08), 0, -2.75, 0, 1, 1.4, 1)); const o = new THREE.Group(); o.add(g); rot(g, 0, 0, -0.5); return o; };
+ICONS.syringe = () => { const g = new THREE.Group(); g.add(rot(at(M(0xE6F4FA, C(0.45, 0.45, 3.0)), 0, 0, 0), 0, 0, Math.PI / 2));
+  g.add(rot(at(M(0x6FC3E0, C(0.38, 0.38, 1.6), 0), -0.6, 0, 0), 0, 0, Math.PI / 2)); for (let i = 0; i < 5; i++) g.add(at(M(0x141414, B(0.04, 0.3, 0.04), 0), -1.0 + i * 0.4, 0.3, 0.44));
+  g.add(rot(at(M(0x9AA4AE, C(0.06, 0.06, 1.2)), 2.1, 0, 0), 0, 0, Math.PI / 2)); g.add(rot(at(M(0x9AA4AE, C(0.25, 0.25, 0.25)), 1.6, 0, 0), 0, 0, Math.PI / 2));
+  g.add(rot(at(M(0x9AA4AE, C(0.1, 0.1, 1.3)), -2.1, 0, 0), 0, 0, Math.PI / 2)); g.add(rot(at(M(0x9AA4AE, C(0.6, 0.6, 0.12)), -2.75, 0, 0), 0, 0, Math.PI / 2));
+  const o = new THREE.Group(); o.add(g); rot(g, 0.3, 0.3, 0.45); return o; };
+ICONS.magazine = () => { const g = new THREE.Group(); g.add(at(M(0xDE3232, B(2.6, 3.4, 0.12)), 0, 0, 0)); g.add(at(M(0xF5F0E1, B(2.2, 2.2, 0.04), 0), 0, -0.4, 0.07));
+  const l = label('REVISTA', 2.0, '#FFFFFF', '#DE3232'); at(l, 0, 1.25, 0.08); g.add(l); const c = chickenBody(true); at(c, 0, -0.55, 0.15, 0.45, 0.45, 0.1); g.add(c);
+  const o = new THREE.Group(); o.add(g); rot(g, -0.1, 0.35, 0.08); return o; };
+ICONS.motel = () => { const g = new THREE.Group(); g.add(at(M(0xE8C890, B(5.0, 2.0, 1.8)), 0, -1.0, 0)); g.add(at(M(0x9A5A3A, B(5.4, 0.25, 2.2)), 0, 0.1, 0));
+  for (const x of [-1.8, -0.6, 0.6, 1.8]) { g.add(at(M(0x5A3A26, B(0.6, 1.2, 0.05)), x, -1.35, 0.92)); g.add(at(M(0x7EC8F0, B(0.3, 0.3, 0.05), 0), x, -0.4, 0.92)); }
+  g.add(at(M(0x5A5A5A, C(0.08, 0.08, 2.2)), 2.0, 1.2, 0.3)); const l = label('MOTEL', 2.2, '#FF4040', '#141414'); at(l, 2.0, 2.4, 0.3); g.add(l);
+  g.add(at(M(0xFFE88A, S(0.35), 0.06), -2.0, 1.9, -0.5)); return g; };
+const jamaisCar = () => { const g = new THREE.Group(); const al = 0xB4BAC2, dk = 0x2A2A2E;
+  g.add(rot(at(M(al, S(1.0, 40)), 0, 0.55, 0, 2.2, 0.75, 0.75), 0, 0, 0)); g.add(rot(at(M(al, new THREE.ConeGeometry(0.72, 1.6, 32)), 2.75, 0.55, 0), 0, 0, -Math.PI / 2));
+  g.add(at(M(dk, B(4.6, 0.18, 1.3)), 0, -0.1, 0)); g.add(at(M(dk, B(0.6, 0.12, 1.9)), -1.5, -0.25, 0)); g.add(at(M(dk, B(0.6, 0.12, 1.9)), 1.5, -0.25, 0));
+  for (const [x, z] of [[-1.5, 0.95], [-1.5, -0.95], [1.5, 0.95], [1.5, -0.95]]) { const w = new THREE.Group(); w.add(M(0x222222, new THREE.TorusGeometry(0.55, 0.12, 10, 32)));
+    for (let i = 0; i < 6; i++) w.add(rot(M(0x8C5624, B(0.06, 1.05, 0.06), 0), 0, 0, i * Math.PI / 6)); w.add(M(0x8C5624, C(0.12, 0.12, 0.2), 0)); at(w, x, -0.35, z); g.add(w); }
+  g.add(at(M(0x2C4E8C, C(0.32, 0.38, 0.6)), -0.5, 1.25, 0)); const hd = at(M(0xF0C8A0, S(0.3)), -0.5, 1.8, 0); g.add(hd);
+  g.add(at(M(0xC8402A, S(0.24)), -0.68, 1.62, 0, 0.8, 1.2, 1.1)); g.add(at(M(0x3A2A1E, new THREE.SphereGeometry(0.31, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2)), -0.5, 1.85, 0));
+  g.add(rot(at(M(0x222222, new THREE.TorusGeometry(0.28, 0.05, 8, 20)), -1.0, 1.35, 0), 0, Math.PI / 2, 0.4));
+  const o = new THREE.Group(); o.add(g); at(g, 0, -0.2, 0, 0.95); rot(g, 0.25, -0.55, 0); return o; };
+ICONS.jamais = () => jamaisCar();
+ICONS.jamaisfast = () => { const g = jamaisCar(); for (let i = 0; i < 4; i++) g.add(at(M(0xffffff, B(1.0 + (i % 2) * 0.6, 0.08, 0.08), 0), -3.3, -0.6 + i * 0.5, -0.6)); return g; };
+ICONS.redbeard = () => { const g = new THREE.Group(); g.add(at(M(0xF0C8A0, S(1.2)), 0, 0.3, 0));
+  g.add(at(M(0xC8402A, S(1.0)), 0, -0.55, 0.35, 1.05, 1.15, 0.8)); g.add(at(M(0xC8402A, B(0.9, 0.18, 0.2)), 0, 0.0, 1.1));
+  g.add(at(M(0xF0C8A0, S(0.35), 0.02), 0, 0.0, 1.05, 1.4, 0.6, 0.6)); g.add(at(M(0xE0A880, S(0.22)), 0, 0.35, 1.18));
+  for (const x of [-0.42, 0.42]) { g.add(at(M(0x141414, S(0.12), 0), x, 0.65, 1.02)); g.add(rot(at(M(0x141414, B(0.4, 0.08, 0.06), 0), x, 0.9, 1.0), 0, 0, x > 0 ? 0.35 : -0.35));
+    g.add(rot(at(M(0xD8262E, new THREE.ConeGeometry(0.22, 0.8, 16)), x * 1.6, 1.55, 0), 0, 0, x > 0 ? -0.4 : 0.4)); }
+  g.add(at(M(0x3A2A1E, new THREE.SphereGeometry(1.22, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2.6)), 0, 0.35, -0.05)); return g; };
+ICONS.batteryfull = () => { const g = new THREE.Group(); for (const [x, z] of [[-1.1, 0], [0.0, 0.1], [1.1, 0]]) { g.add(at(M(0x3A3A3E, B(1.0, 1.8, 1.2)), x, -0.3, z));
+    g.add(at(M(0xDE3232, C(0.14, 0.14, 0.25)), x - 0.25, 0.7, z)); g.add(at(M(0x141414, C(0.14, 0.14, 0.25)), x + 0.25, 0.7, z)); }
+  const l = label('750 KG', 2.6, '#141414', '#FFD400'); at(l, 0, -0.4, 0.75); g.add(l); return g; };
 function build(name, sc) { if (ICONS[name]) return ICONS[name](sc); return label((sc.cap || name || '').toUpperCase().slice(0, 18), 3); }
 
 // ------------------------------------------------------------- MONTAJE

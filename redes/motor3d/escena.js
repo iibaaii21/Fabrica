@@ -584,3 +584,48 @@ window.frame = (s) => {
   return canvas.toDataURL('image/jpeg', 0.9);
 };
 document.title = 'ready';
+// ---- Chrysler Turbine Car (1963) y Emperador Norton (1859)
+ICONS.turbinecar = () => { const g = new THREE.Group(); const bz = 0xB0703A;
+  g.add(at(M(bz, B(5.4, 0.9, 2.1)), 0, -0.2, 0)); g.add(at(M(bz, B(2.6, 0.75, 1.9)), -0.1, 0.6, 0)); g.add(at(M(0x3C4650, B(2.3, 0.55, 1.95), 0), -0.1, 0.62, 0));
+  g.add(at(M(0xC8CDD4, B(5.5, 0.12, 2.15), 0), 0, -0.25, 0));
+  for (const [x, z] of [[-1.7, 1.0], [-1.7, -1.0], [1.7, 1.0], [1.7, -1.0]]) { g.add(rot(at(M(0x1C1C1C, C(0.5, 0.5, 0.3)), x, -0.65, z), Math.PI / 2, 0, 0));
+    g.add(rot(at(M(0xCDD2D8, C(0.32, 0.32, 0.32), 0), x, -0.65, z), Math.PI / 2, 0, 0)); }
+  const o = new THREE.Group(); o.add(g); rot(g, 0.2, -0.5, 0); return o; };
+ICONS.turbine = () => { const g = new THREE.Group(); g.add(rot(at(M(0x969CA6, C(1.0, 0.8, 3.2)), 0, 0, 0), 0, 0, Math.PI / 2));
+  g.add(rot(at(M(0xBEC4CE, C(1.2, 1.2, 0.3)), -1.7, 0, 0), 0, 0, Math.PI / 2)); g.add(rot(at(M(0xDC3232, S(0.3)), -1.9, 0, 0), 0, 0, 0));
+  for (let i = 0; i < 10; i++) g.add(rot(at(M(0x1C1C1C, B(0.06, 1.0, 0.12), 0), -1.88, Math.sin(i * 0.628) * 0.55, Math.cos(i * 0.628) * 0.55), i * 0.628, 0, 0));
+  g.add(rot(at(M(0xFF961E, new THREE.ConeGeometry(0.6, 1.4, 24)), 2.3, 0, 0), 0, 0, -Math.PI / 2));
+  const o = new THREE.Group(); o.add(g); rot(g, 0, -0.5, 0); return o; };
+ICONS.tequila = () => { const g = new THREE.Group(); g.add(at(M(0xE8C46E, B(1.6, 2.4, 1.0)), 0, -0.4, 0)); g.add(at(M(0xD2E6DC, C(0.3, 0.4, 0.8)), 0, 1.2, 0));
+  g.add(at(M(0xC83C32, C(0.36, 0.36, 0.35)), 0, 1.75, 0)); const l = label('TEQUILA', 1.4, '#C83C32', '#F5F0E1'); at(l, 0, -0.3, 0.52); g.add(l);
+  g.add(at(M(0xE8C46E, C(0.3, 0.22, 0.7)), 1.4, -1.25, 0.3)); g.add(at(M(0x8CC850, S(0.3)), 1.5, -0.75, 0.3)); return g; };
+ICONS.perfume = () => { const g = new THREE.Group(); g.add(at(M(0xC8AAE6, B(1.8, 2.4, 0.9)), 0, -0.4, 0)); g.add(at(M(0xE0B030, C(0.2, 0.2, 0.5)), 0, 1.05, 0));
+  g.add(at(M(0xE678AA, S(0.4)), 0, 1.5, 0, 1.2, 0.8, 1.2)); g.add(at(M(0xE6508C, S(0.3)), 0, -0.4, 0.5, 1, 1, 0.4));
+  for (const [x, y] of [[1.2, 1.4], [1.5, 0.9], [1.0, 0.8]]) g.add(at(M(0xE678AA, S(0.12)), x, y, 0)); return g; };
+ICONS.crown = () => { const g = new THREE.Group(); const go = 0xF0BE28; g.add(at(M(go, C(1.5, 1.5, 0.6, 32)), 0, -0.8, 0));
+  for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; g.add(at(M(go, new THREE.ConeGeometry(0.4, 1.4, 4)), Math.sin(a) * 1.3, 0.2, Math.cos(a) * 1.3)); g.add(at(M(go, S(0.18)), Math.sin(a) * 1.3, 0.95, Math.cos(a) * 1.3)); }
+  for (const [a, c] of [[0, 0xDC2828], [1.2, 0x2870DC], [-1.2, 0x28AA5A]]) g.add(at(M(c, S(0.2)), Math.sin(a) * 1.52, -0.8, Math.cos(a) * 1.52)); return g; };
+ICONS.emperor = () => { const g = new THREE.Group(); const bl = 0x283C78, go = 0xF0BE28;
+  g.add(at(M(bl, C(0.9, 1.1, 2.4)), 0, -1.0, 0)); for (const x of [-0.95, 0.95]) g.add(at(M(go, B(0.6, 0.15, 0.7)), x, 0.2, 0));
+  for (let i = 0; i < 4; i++) g.add(at(M(go, S(0.08)), 0, -0.3 - i * 0.45, 0.95)); g.add(at(M(0xF0CDAA, S(0.75)), 0, 0.95, 0));
+  g.add(at(M(0x6E6E74, S(0.6)), 0, 0.6, 0.25, 1.1, 0.8, 0.8)); for (const x of [-0.25, 0.25]) g.add(at(M(0x141414, S(0.09), 0), x, 1.1, 0.68));
+  g.add(at(M(bl, B(1.9, 0.5, 0.8)), 0, 1.8, 0)); g.add(at(M(go, B(1.95, 0.1, 0.82), 0), 0, 1.58, 0)); g.add(at(M(0xDC2828, new THREE.ConeGeometry(0.15, 0.5, 4)), 0, 2.3, 0)); return g; };
+ICONS.ricesack = () => { const g = new THREE.Group(); g.add(at(M(0xE2CFA0, C(1.0, 1.4, 2.8)), 0, -0.5, 0)); g.add(at(M(0xC8B482, C(0.6, 0.9, 0.5)), 0, 1.1, 0));
+  const l = label('ARROZ', 1.6, '#8C5A32', '#E2CFA0'); at(l, 0, -0.5, 1.25); g.add(l);
+  for (const [x, z] of [[-1.5, 0.5], [1.4, 0.8], [0.6, 1.4], [-0.8, 1.3]]) g.add(at(M(0xFAFAF5, S(0.1)), x, -1.85, z, 1.6, 0.8, 1)); return g; };
+ICONS.newspaper = () => { const g = new THREE.Group(); g.add(at(M(0xF5F0E4, B(2.8, 3.4, 0.1)), 0, 0, 0));
+  const l1 = label('BULLETIN', 2.4, '#1E1E1E', '#F5F0E4'); at(l1, 0, 1.25, 0.07); g.add(l1); const l2 = label('¡EMPERADOR!', 2.4, '#C82828', '#F5F0E4'); at(l2, 0, 0.6, 0.07); g.add(l2);
+  for (let i = 0; i < 5; i++) g.add(at(M(0x828282, B(2.2, 0.08, 0.02), 0), 0, -0.1 - i * 0.3, 0.07)); const o = new THREE.Group(); o.add(g); rot(g, 0, -0.3, 0.08); return o; };
+ICONS.capitol = () => { const g = new THREE.Group(); const w = 0xF0EEE6; g.add(at(M(w, B(5, 1.4, 1.6)), 0, -1.2, 0)); g.add(at(M(0xC8C4BA, B(5.3, 0.3, 1.9)), 0, -2.0, 0));
+  for (let i = 0; i < 8; i++) g.add(at(M(0xD7D4CD, C(0.12, 0.12, 1.2)), -2.1 + i * 0.6, -1.2, 0.85)); g.add(at(M(w, C(1.0, 1.0, 0.6)), 0, -0.2, 0));
+  g.add(at(M(w, new THREE.SphereGeometry(1.0, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2)), 0, 0.1, 0)); g.add(at(M(w, C(0.12, 0.12, 0.6)), 0, 1.35, 0));
+  g.add(at(M(0xDC2828, B(0.4, 0.22, 0.04)), 0.2, 1.65, 0)); return g; };
+ICONS.badge = () => { const g = new THREE.Group(); const pts = []; for (let i = 0; i < 14; i++) { const r = i % 2 ? 1.2 : 1.6, a = i * Math.PI * 2 / 14; pts.push(new THREE.Vector2(Math.sin(a) * r, Math.cos(a) * r)); }
+  g.add(M(0xE6BA32, new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 0.2, bevelEnabled: false }))); g.add(rot(at(M(0xF0D25A, C(0.8, 0.8, 0.12)), 0, 0, 0.22), Math.PI / 2, 0, 0));
+  const l = label('SF', 1.0, '#6E5014', '#F0D25A'); at(l, 0, 0, 0.3); g.add(l); return g; };
+ICONS.bridge = () => { const g = new THREE.Group(); g.add(at(M(0x3C78C8, B(6, 0.3, 2.2)), 0, -1.8, 0)); g.add(at(M(0xB45A32, B(6, 0.25, 0.8)), 0, -0.6, 0));
+  for (const x of [-1.6, 1.6]) g.add(at(M(0xD26E3C, B(0.3, 3.2, 0.3)), x, 0, 0));
+  for (let i = 0; i <= 12; i++) { const x = -1.6 + i * 3.2 / 12, y = 1.5 - 1.8 * (1 - Math.pow(x / 1.6, 2)); g.add(at(M(0x141414, S(0.07), 0), x, y, 0)); if (i % 2 === 0) g.add(at(M(0x141414, C(0.025, 0.025, y + 0.5), 0), x, (y - 0.5) / 2, 0)); }
+  return g; };
+ICONS.coins = () => { const g = new THREE.Group(); for (const [x, y, z, c] of [[-0.8, -0.6, 0, 0xC4C8D0], [0.7, -0.5, 0.2, 0xE6BA32], [0, 0.3, 0.4, 0xE6BA32], [-0.9, 0.7, -0.2, 0xC4C8D0], [0.9, 0.8, -0.1, 0xC4C8D0]])
+  g.add(rot(at(M(c, C(0.65, 0.65, 0.18)), x, y, z), Math.PI / 2, 0, 0)); return g; };

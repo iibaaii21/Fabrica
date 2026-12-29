@@ -629,3 +629,57 @@ ICONS.bridge = () => { const g = new THREE.Group(); g.add(at(M(0x3C78C8, B(6, 0.
   return g; };
 ICONS.coins = () => { const g = new THREE.Group(); for (const [x, y, z, c] of [[-0.8, -0.6, 0, 0xC4C8D0], [0.7, -0.5, 0.2, 0xE6BA32], [0, 0.3, 0.4, 0xE6BA32], [-0.9, 0.7, -0.2, 0xC4C8D0], [0.9, 0.8, -0.1, 0xC4C8D0]])
   g.add(rot(at(M(c, C(0.65, 0.65, 0.18)), x, y, z), Math.PI / 2, 0, 0)); return g; };
+// ---- Lamborghini (tractores, embrague, Miura) y Lord Timothy Dexter
+ICONS.tractor = () => { const g = new THREE.Group(); const or = 0xE8782A;
+  g.add(at(M(or, B(2.6, 1.0, 1.3)), 0.4, 0.2, 0)); g.add(at(M(or, B(1.3, 1.5, 1.4)), -0.9, 0.9, 0));
+  g.add(at(M(0x9FD3EE, B(1.0, 0.8, 1.45), 0), -0.9, 1.25, 0)); g.add(at(M(0x2A2A2A, C(0.12, 0.12, 1.0)), 1.1, 1.1, 0));
+  for (const z of [0.85, -0.85]) { g.add(rot(at(M(0x1C1C1C, C(1.1, 1.1, 0.5)), -0.9, -0.3, z), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xF0C83C, C(0.55, 0.55, 0.52), 0), -0.9, -0.3, z), Math.PI / 2, 0, 0));
+    g.add(rot(at(M(0x1C1C1C, C(0.6, 0.6, 0.35)), 1.4, -0.6, z), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xF0C83C, C(0.3, 0.3, 0.37), 0), 1.4, -0.6, z), Math.PI / 2, 0, 0)); }
+  const o = new THREE.Group(); o.add(g); rot(g, 0.25, -0.55, 0); return o; };
+ICONS.clutch = () => { const g = new THREE.Group(); g.add(M(0xA8ADB6, C(1.7, 1.7, 0.25, 48))); g.add(at(M(0x6E5A46, C(1.55, 1.55, 0.27, 48), 0), 0, 0, 0));
+  g.add(at(M(0xC8CDD4, C(1.0, 1.0, 0.3, 48)), 0, 0.02, 0)); g.add(at(M(0x5A5F68, C(0.35, 0.35, 0.5, 6)), 0, 0.1, 0));
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.add(at(M(0x8A9099, C(0.12, 0.12, 0.34)), Math.sin(a) * 0.68, 0.04, Math.cos(a) * 0.68)); }
+  const o = new THREE.Group(); o.add(g); rot(g, 1.15, 0, 0.2); return o; };
+const lowCar = (col, mid) => { const g = new THREE.Group();
+  g.add(at(M(col, B(5.0, 0.75, 2.0)), 0, -0.2, 0)); g.add(at(M(col, S(1.0)), mid ? -0.2 : 0.4, 0.3, 0, 1.4, 0.5, 0.95));
+  g.add(at(M(0x2E3640, S(0.85), 0.02), mid ? -0.4 : 0.2, 0.45, 0, 1.15, 0.42, 0.85));
+  if (mid) for (let i = 0; i < 5; i++) g.add(at(M(0x141414, B(0.6, 0.04, 1.4), 0), 1.0 + i * 0.22, 0.25, 0));
+  g.add(at(M(0xF5E6AA, S(0.18)), -2.45, -0.05, 0.65)); g.add(at(M(0xF5E6AA, S(0.18)), -2.45, -0.05, -0.65));
+  for (const [x, z] of [[-1.6, 1.0], [-1.6, -1.0], [1.6, 1.0], [1.6, -1.0]]) { g.add(rot(at(M(0x1C1C1C, C(0.5, 0.5, 0.35)), x, -0.55, z), Math.PI / 2, 0, 0));
+    g.add(rot(at(M(0xCDD2D8, C(0.3, 0.3, 0.37), 0), x, -0.55, z), Math.PI / 2, 0, 0)); }
+  const o = new THREE.Group(); o.add(g); rot(g, 0.3, -0.5, 0); return o; };
+ICONS.redcar = () => lowCar(0xD22323, false);
+ICONS.miura = () => lowCar(0xF08A1E, true);
+ICONS.banknote = () => { const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) { const b = new THREE.Group(); b.add(M(0xCFE3C2, B(3.6, 1.7, 0.06))); b.add(at(M(0x5A8C50, C(0.5, 0.5, 0.07, 32), 0), 0, 0, 0.02));
+    const l = label('$', 0.7, '#2E5A28', '#CFE3C2'); at(l, -1.2, 0.45, 0.05); b.add(l); rot(at(b, i * 0.25 - 0.25, i * 0.3 - 0.3, i * 0.2), 0, 0, -0.15 + i * 0.15); g.add(b); }
+  return g; };
+ICONS.lord = () => { const g = new THREE.Group(); const coat = 0x7A2E3A;
+  g.add(at(M(coat, C(0.9, 1.2, 2.4)), 0, -1.0, 0)); g.add(at(M(0xF5F0E1, B(0.5, 1.2, 0.2), 0.02), 0, -0.4, 0.88));
+  for (let i = 0; i < 3; i++) g.add(at(M(0xF0BE28, S(0.08)), 0.35, -0.3 - i * 0.4, 0.95));
+  g.add(at(M(0xF0CDAA, S(0.75)), 0, 0.95, 0)); for (const x of [-0.25, 0.25]) g.add(at(M(0x141414, S(0.09), 0), x, 1.05, 0.68));
+  g.add(at(M(0x141414, B(0.3, 0.05, 0.05), 0), 0, 0.7, 0.72));
+  const hat = new THREE.Group(); hat.add(M(0x232323, C(1.2, 1.2, 0.15, 3))); hat.add(at(M(0x232323, C(0.55, 0.65, 0.55)), 0, 0.3, 0));
+  at(hat, 0, 1.7, 0); rot(hat, 0, Math.PI / 6, 0); g.add(hat);
+  const cane = rot(at(M(0x5A3A1E, C(0.07, 0.07, 2.6)), 1.3, -1.0, 0.3), 0, 0, -0.15); g.add(cane); g.add(at(M(0xF0BE28, S(0.18)), 1.12, 0.3, 0.3));
+  return g; };
+ICONS.warmingpan = () => { const g = new THREE.Group(); const cu = 0xC8782E;
+  g.add(M(cu, C(1.3, 1.1, 0.55, 40))); g.add(at(M(0xE09A50, C(1.32, 1.32, 0.08, 40)), 0, 0.3, 0));
+  for (let i = 0; i < 7; i++) { const a = i * 0.9; g.add(at(M(0x7A4216, S(0.1), 0), Math.sin(a) * 0.7, 0.36, Math.cos(a) * 0.7)); }
+  g.add(rot(at(M(0x6E4622, C(0.1, 0.12, 3.4)), 2.4, 0.25, 0), 0, 0, Math.PI / 2 - 0.15));
+  const o = new THREE.Group(); o.add(g); rot(g, 0.7, -0.4, 0.15); return o; };
+ICONS.coal = () => { const g = new THREE.Group(); const k = 0x2C2C30;
+  for (let i = 0; i < 16; i++) { const a = i * 2.39, r = 0.3 + (i % 5) * 0.35; g.add(rot(at(M(k, new THREE.DodecahedronGeometry(0.42 + (i % 3) * 0.12)), Math.cos(a) * r, -1.0 + (16 - i) * 0.04 + (i < 5 ? 0.9 : 0), Math.sin(a) * r * 0.6), i, i * 0.5, 0)); }
+  g.add(at(M(0x6E5A46, C(1.9, 2.1, 0.3)), 0, -1.5, 0)); const l = label('CARBÓN', 2.0, '#F5F0E1', '#2C2C30'); at(l, 0, -2.0, 1.2); g.add(l); return g; };
+ICONS.cat = () => { const g = new THREE.Group(); const c = 0xE89A3A;
+  g.add(at(M(c, S(1.0)), 0, -0.9, 0, 1.2, 0.9, 0.9)); g.add(at(M(c, S(0.75)), 0, 0.45, 0.2));
+  for (const x of [-0.45, 0.45]) g.add(rot(at(M(c, new THREE.ConeGeometry(0.25, 0.5, 4)), x, 1.1, 0.2), 0, 0, -x * 0.5));
+  for (const x of [-0.28, 0.28]) { g.add(at(M(0xC8E650, S(0.14), 0.05), x, 0.55, 0.85)); g.add(at(M(0x141414, B(0.04, 0.2, 0.04), 0), x, 0.55, 0.98)); }
+  g.add(at(M(0xE6788C, S(0.08), 0), 0, 0.35, 0.93)); for (let i = 0; i < 3; i++) g.add(at(M(0xC8781E, B(0.9, 0.12, 0.05), 0), 0, -0.4 - i * 0.35, 0.85));
+  g.add(rot(at(M(c, C(0.12, 0.18, 1.8)), 1.3, -0.6, -0.2), 0, 0, -0.7)); return g; };
+ICONS.statue = () => { const g = ICONS.lord(); g.traverse(o => { if (o.isMesh && o.material.color && o.material !== OUT && o.material.type === 'MeshToonMaterial') o.material = new THREE.MeshToonMaterial({ color: 0xB4895A, gradientMap: grad }); });
+  const o = new THREE.Group(); at(g, 0, 0.3, 0, 0.85); o.add(g); o.add(at(M(0x8A8478, B(2.6, 0.8, 1.8)), 0, -2.2, 0)); return o; };
+ICONS.coffin = () => { const g = new THREE.Group(); const sh = new THREE.Shape([[-0.7, -2.0], [0.7, -2.0], [1.1, 0.9], [0.6, 2.0], [-0.6, 2.0], [-1.1, 0.9]].map(([x, y]) => new THREE.Vector2(x, y)));
+  g.add(M(0x6E4626, new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: false })));
+  g.add(at(M(0xC8A050, B(0.2, 1.6, 0.05), 0), 0, 0.4, 0.83)); g.add(at(M(0xC8A050, B(1.0, 0.2, 0.05), 0), 0, 0.8, 0.83));
+  const o = new THREE.Group(); at(g, 0, 0, -0.4); rot(g, -0.5, 0.3, 0.9); o.add(g); return o; };

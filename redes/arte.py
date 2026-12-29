@@ -1222,3 +1222,61 @@ def coins(d, s):
 ICONS.update(turbinecar=turbinecar, turbine=turbine, tequila=tequila, perfume=perfume, crown=crown, emperor=emperor,
              ricesack=ricesack, newspaper=newspaper, capitol=capitol, badge=badge, bridge=bridge, coins=coins)
 FIT.update({'turbinecar'})
+# ---- Lamborghini (tractores, embrague, Miura) y Lord Timothy Dexter
+def tractor(d, s):
+    O_ = (232, 120, 42, 255); Y = (240, 200, 60, 255)
+    R(d, (330, 380, 800, 580), O_, 14, 20); R(d, (130, 220, 400, 600), O_, 14, 20); R(d, (170, 260, 360, 420), (159, 211, 238, 255), 10, 10)
+    R(d, (700, 260, 740, 380), (42, 42, 42, 255), 10)
+    E(d, (90, 470, 430, 810), (28, 28, 28, 255)); E(d, (190, 570, 330, 710), Y)
+    E(d, (600, 560, 820, 780), (28, 28, 28, 255)); E(d, (665, 625, 755, 715), Y)
+def clutch(d, s):
+    E(d, (100, 100, 800, 800), (168, 173, 182, 255)); E(d, (150, 150, 750, 750), (110, 90, 70, 255), 10)
+    E(d, (250, 250, 650, 650), (200, 205, 212, 255)); P(d, [(450 + 90 * math.cos(math.radians(a)), 450 + 90 * math.sin(math.radians(a))) for a in range(0, 360, 60)], (90, 95, 104, 255))
+    for a in range(30, 390, 60): x, y = 450 + 150 * math.cos(math.radians(a)), 450 + 150 * math.sin(math.radians(a)); E(d, (x - 25, y - 25, x + 25, y + 25), (138, 144, 153, 255), 8)
+def _lowcar(d, col, mid):
+    P(d, [(50, 600), (60, 520), (260, 470), (380, 380), (600, 380), (720, 470), (850, 500), (850, 600)], col)
+    P(d, [(400, 465), (420, 400), (580, 400), (680, 465)], (46, 54, 64, 255), 10)
+    if mid:
+        for x in range(700, 830, 30): d.line([(x, 480), (x + 10, 520)], fill=OL, width=8)
+    E(d, (60, 520, 110, 560), (245, 230, 170, 255), 8)
+    for x in (230, 690): E(d, (x - 85, 520, x + 85, 690), (28, 28, 28, 255)); E(d, (x - 45, 560, x + 45, 650), (205, 210, 216, 255), 8)
+def redcar(d, s): _lowcar(d, (210, 35, 35, 255), False)
+def miura(d, s): _lowcar(d, (240, 138, 30, 255), True)
+def lord(d, s):
+    SK = (240, 205, 170, 255); CO = (122, 46, 58, 255)
+    R(d, (270, 450, 630, 860), CO, 16, 40); R(d, (410, 450, 490, 700), (245, 240, 225, 255), 10)
+    for y in (500, 570, 640): E(d, (520, y, 550, y + 30), (240, 190, 40, 255), 6)
+    E(d, (330, 200, 570, 440), SK); E(d, (385, 290, 420, 325), OL, 0); E(d, (480, 290, 515, 325), OL, 0); d.line([(410, 380), (490, 380)], fill=OL, width=10)
+    P(d, [(240, 230), (450, 90), (660, 230), (450, 190)], (35, 35, 35, 255))
+    d.line([(720, 860), (690, 420)], fill=(90, 58, 30, 255), width=24); E(d, (665, 395, 715, 445), (240, 190, 40, 255), 8)
+def warmingpan(d, s):
+    E(d, (100, 330, 540, 660), (200, 120, 46, 255)); E(d, (130, 350, 510, 600), (224, 154, 80, 255), 10)
+    for x, y in ((220, 430), (320, 400), (420, 440), (270, 520), (380, 520)): E(d, (x - 18, y - 18, x + 18, y + 18), (122, 66, 22, 255), 0)
+    P(d, [(520, 470), (860, 300), (880, 340), (540, 510)], (110, 70, 34, 255))
+def coal(d, s):
+    for i in range(18):
+        a = i * 2.39; r = 60 + (i % 5) * 55; x = 450 + math.cos(a) * r; y = 560 - (18 - i) * 12 + (i % 3) * 20
+        k = 70 + (i % 3) * 20; P(d, [(x - k, y), (x - k * 0.4, y - k), (x + k * 0.6, y - k * 0.8), (x + k, y + k * 0.2), (x + k * 0.2, y + k)], (44, 44, 48, 255), 10)
+    R(d, (150, 680, 750, 760), (110, 90, 70, 255), 12, 12); T(d, (450, 820), "CARBÓN", 90, stroke=10)
+def cat(d, s):
+    C_ = (232, 154, 58, 255)
+    E(d, (220, 480, 680, 820), C_); d.line([(660, 700), (820, 520)], fill=OL, width=44); d.line([(660, 700), (820, 520)], fill=C_, width=26)
+    P(d, [(300, 300), (330, 130), (420, 240)], C_); P(d, [(600, 300), (570, 130), (480, 240)], C_)
+    E(d, (270, 180, 630, 520), C_)
+    for x in (370, 530): E(d, (x - 40, 300, x + 40, 380), (200, 230, 80, 255), 8); d.line([(x, 310), (x, 370)], fill=OL, width=12)
+    P(d, [(430, 420), (470, 420), (450, 445)], (230, 120, 140, 255), 6)
+def statue(d, s):
+    im = canvas(); lord(ImageDraw.Draw(im), s); px = im.load()
+    for y in range(900):
+        for x in range(900):
+            r, g, b, a = px[x, y]
+            if a and (r + g + b) > 120: px[x, y] = (180, 137, 90, a)
+    sm = im.resize((720, 720)); d._image.paste(sm, (90, 0), sm)
+    R(d, (180, 720, 720, 860), (138, 132, 120, 255), 14, 8)
+def coffin(d, s):
+    P(d, [(330, 80), (570, 80), (680, 300), (590, 840), (310, 840), (220, 300)], (110, 70, 38, 255))
+    R(d, (430, 220, 470, 560), (200, 160, 80, 255), 6); R(d, (360, 310, 540, 350), (200, 160, 80, 255), 6)
+def moneybag(d, s): cashbox(d, s)
+ICONS.update(tractor=tractor, clutch=clutch, redcar=redcar, miura=miura, lord=lord, warmingpan=warmingpan,
+             coal=coal, cat=cat, statue=statue, coffin=coffin, moneybag=moneybag)
+FIT.update({'miura', 'redcar', 'tractor'})

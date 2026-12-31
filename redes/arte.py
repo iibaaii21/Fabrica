@@ -1049,6 +1049,7 @@ FIT.update({'bus'})
 def icon(name, **kw):
     im = canvas(900); d = ImageDraw.Draw(im)
     if name == "calendar": calendar(d, 900, kw.get("cal1", "15"), kw.get("cal2", "ENE"))
+    elif name == "newspaper": newspaper(d, 900, kw.get("n1", "BULLETIN"), kw.get("n2", "¡EMPERADOR!"))
     elif name == "tag": tag(d, 900, kw.get("cur", "£"))
     elif name in ("clr", "clrfly", "clrair"):
         im = clr(d, 900, fly=(name == "clrfly"))
@@ -1185,10 +1186,10 @@ def ricesack(d, s):
     R(d, (330, 150, 570, 240), (200, 180, 130, 255), 12, 20); d.line([(320, 240), (580, 240)], fill=(140, 90, 50, 255), width=18)
     T(d, (450, 520), "ARROZ", 110, fill=(140, 90, 50), stroke=0); T(d, (450, 640), "PERÚ", 70, fill=(200, 60, 50), stroke=0)
     for x, y in ((170, 820), (240, 800), (690, 820), (760, 800), (450, 830)): E(d, (x - 20, y - 10, x + 20, y + 10), (250, 250, 245, 255), 5)
-def newspaper(d, s):
+def newspaper(d, s, n1="BULLETIN", n2="¡EMPERADOR!"):
     R(d, (130, 150, 770, 790), (245, 240, 228, 255), 14)
-    T(d, (450, 230), "BULLETIN", 90, fill=(30, 30, 30), stroke=0); d.line([(170, 290), (730, 290)], fill=OL, width=10)
-    T(d, (450, 370), "¡EMPERADOR!", 76, fill=(200, 40, 40), stroke=0)
+    T(d, (450, 230), n1, 90, fill=(30, 30, 30), stroke=0); d.line([(170, 290), (730, 290)], fill=OL, width=10)
+    T(d, (450, 370), n2, 76, fill=(200, 40, 40), stroke=0)
     R(d, (170, 430, 420, 640), (200, 196, 186, 255), 8)
     for y in range(440, 760, 44): d.line([(450, y), (730, y)], fill=(130, 130, 130, 255), width=10)
     for y in range(670, 760, 44): d.line([(170, y), (420, y)], fill=(130, 130, 130, 255), width=10)
@@ -1334,3 +1335,28 @@ def vmedal(d, s):
     T(d, (450, 720), "1741", 80, fill=(255, 255, 255), stroke=8)
 ICONS.update(ear=ear, earjar=earjar, pound=pound, f1white=f1white, diffuser=diffuser, admiral=admiral, vmedal=vmedal)
 FIT.update({'f1white'})
+# ---- Mazda 787B (Le Mans 1991), motor rotativo y cuadro de Hogarth (calendario de 1752)
+def mazda787(d, s):
+    GR = (47, 160, 90, 255); OR = (240, 120, 40, 255)
+    P(d, [(30, 600), (90, 520), (300, 500), (380, 420), (560, 420), (640, 500), (870, 500), (870, 600)], GR)
+    R(d, (30, 540, 870, 565), OR, 8); P(d, [(400, 495), (430, 440), (540, 440), (600, 495)], (60, 70, 80, 255), 10)
+    R(d, (720, 380, 880, 410), OR, 10); R(d, (760, 410, 790, 500), (40, 40, 40, 255), 8)
+    E(d, (330, 500, 410, 580), (255, 255, 255, 255), 8); T(d, (370, 540), "55", 50, fill=(20, 20, 20), stroke=0)
+    for cx in (200, 700):
+        E(d, (cx - 80, 530, cx + 80, 690), (30, 30, 30, 255), 14); E(d, (cx - 45, 565, cx + 45, 655), (215, 220, 226, 255), 10)
+    d.line([(20, 715), (880, 715)], fill=OL, width=12)
+def rotor(d, s):
+    pts = []; inner = []
+    for i in range(64):
+        a = i / 64 * 2 * math.pi; r = 330 + 50 * math.cos(2 * a); pts.append((450 + math.cos(a) * r * 1.08, 450 + math.sin(a) * r * 0.92))
+        r2 = 285 + 46 * math.cos(2 * a); inner.append((450 + math.cos(a) * r2 * 1.08, 450 + math.sin(a) * r2 * 0.92))
+    P(d, pts, (154, 160, 170, 255)); P(d, inner, (60, 60, 66, 255), 10)
+    tri = [(450 + 270 * math.cos(math.radians(a + 107)), 450 - 270 * math.sin(math.radians(a + 107))) for a in (0, 120, 240)]
+    P(d, tri, (240, 120, 40, 255)); E(d, (400, 400, 500, 500), (58, 58, 62, 255), 10); E(d, (430, 90, 470, 130), (255, 230, 80, 255), 6)
+def painting(d, s):
+    R(d, (90, 150, 810, 750), (200, 150, 60, 255), 14); R(d, (150, 210, 750, 690), (90, 70, 48, 255), 10)
+    for x, c in ((240, (192, 57, 43, 255)), (380, (46, 90, 140, 255)), (520, (62, 122, 58, 255)), (650, (180, 137, 90, 255))):
+        R(d, (x - 40, 380, x + 40, 560), c, 8); E(d, (x - 32, 300, x + 32, 364), (240, 200, 160, 255), 8)
+    R(d, (190, 590, 710, 660), (30, 30, 30, 255), 8); T(d, (450, 625), "GIVE US OUR 11 DAYS", 40, fill=(240, 225, 190), stroke=0)
+ICONS.update(mazda787=mazda787, rotor=rotor, painting=painting)
+FIT.update({'mazda787'})

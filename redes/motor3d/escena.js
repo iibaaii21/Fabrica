@@ -613,8 +613,8 @@ ICONS.emperor = () => { const g = new THREE.Group(); const bl = 0x283C78, go = 0
 ICONS.ricesack = () => { const g = new THREE.Group(); g.add(at(M(0xE2CFA0, C(1.0, 1.4, 2.8)), 0, -0.5, 0)); g.add(at(M(0xC8B482, C(0.6, 0.9, 0.5)), 0, 1.1, 0));
   const l = label('ARROZ', 1.6, '#8C5A32', '#E2CFA0'); at(l, 0, -0.5, 1.25); g.add(l);
   for (const [x, z] of [[-1.5, 0.5], [1.4, 0.8], [0.6, 1.4], [-0.8, 1.3]]) g.add(at(M(0xFAFAF5, S(0.1)), x, -1.85, z, 1.6, 0.8, 1)); return g; };
-ICONS.newspaper = () => { const g = new THREE.Group(); g.add(at(M(0xF5F0E4, B(2.8, 3.4, 0.1)), 0, 0, 0));
-  const l1 = label('BULLETIN', 2.4, '#1E1E1E', '#F5F0E4'); at(l1, 0, 1.25, 0.07); g.add(l1); const l2 = label('¡EMPERADOR!', 2.4, '#C82828', '#F5F0E4'); at(l2, 0, 0.6, 0.07); g.add(l2);
+ICONS.newspaper = (sc = {}) => { const g = new THREE.Group(); g.add(at(M(0xF5F0E4, B(2.8, 3.4, 0.1)), 0, 0, 0));
+  const l1 = label(sc.n1 || 'BULLETIN', 2.4, '#1E1E1E', '#F5F0E4'); at(l1, 0, 1.25, 0.07); g.add(l1); const l2 = label(sc.n2 || '¡EMPERADOR!', 2.4, '#C82828', '#F5F0E4'); at(l2, 0, 0.6, 0.07); g.add(l2);
   for (let i = 0; i < 5; i++) g.add(at(M(0x828282, B(2.2, 0.08, 0.02), 0), 0, -0.1 - i * 0.3, 0.07)); const o = new THREE.Group(); o.add(g); rot(g, 0, -0.3, 0.08); return o; };
 ICONS.capitol = () => { const g = new THREE.Group(); const w = 0xF0EEE6; g.add(at(M(w, B(5, 1.4, 1.6)), 0, -1.2, 0)); g.add(at(M(0xC8C4BA, B(5.3, 0.3, 1.9)), 0, -2.0, 0));
   for (let i = 0; i < 8; i++) g.add(at(M(0xD7D4CD, C(0.12, 0.12, 1.2)), -2.1 + i * 0.6, -1.2, 0.85)); g.add(at(M(w, C(1.0, 1.0, 0.6)), 0, -0.2, 0));
@@ -683,3 +683,29 @@ ICONS.coffin = () => { const g = new THREE.Group(); const sh = new THREE.Shape([
   g.add(M(0x6E4626, new THREE.ExtrudeGeometry(sh, { depth: 0.8, bevelEnabled: false })));
   g.add(at(M(0xC8A050, B(0.2, 1.6, 0.05), 0), 0, 0.4, 0.83)); g.add(at(M(0xC8A050, B(1.0, 0.2, 0.05), 0), 0, 0.8, 0.83));
   const o = new THREE.Group(); at(g, 0, 0, -0.4); rot(g, -0.5, 0.3, 0.9); o.add(g); return o; };
+// ---- Mazda 787B (Le Mans 1991), motor rotativo y cuadro de Hogarth (calendario de 1752)
+ICONS.mazda787 = () => { const g = new THREE.Group(); const gr = 0x2FA05A, or = 0xF07828, dk = 0x2A2A2E;
+  g.add(at(M(gr, B(5.6, 0.55, 2.2)), 0, -0.25, 0)); g.add(at(M(or, B(5.62, 0.2, 2.22), 0), 0, -0.05, 0));
+  const nose = new THREE.Shape([[-2.8, -0.52], [-3.5, -0.52], [-3.3, -0.25], [-2.8, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)));
+  g.add(at(M(gr, new THREE.ExtrudeGeometry(nose, { depth: 2.2, bevelEnabled: false })), 0, 0, -1.1));
+  g.add(at(M(dk, S(0.75), 0.03), -0.5, 0.25, 0, 1.3, 0.55, 0.8)); g.add(at(M(gr, B(2.0, 0.55, 1.6)), 0.9, 0.2, 0));
+  for (const x of [1.95, 3.0]) g.add(at(M(dk, B(0.12, 0.7, 0.12)), 2.4, 0.4, x - 2.47));
+  g.add(at(M(or, B(0.7, 0.1, 2.4)), 2.5, 0.8, 0)); for (const z of [-1.2, 1.2]) g.add(at(M(gr, B(0.8, 0.5, 0.06)), 2.5, 0.6, z));
+  for (const [x, z] of [[-1.9, 1.05], [-1.9, -1.05], [1.8, 1.05], [1.8, -1.05]]) { g.add(rot(at(M(0x1C1C1C, C(0.5, 0.5, 0.35)), x, -0.5, z), Math.PI / 2, 0, 0));
+    g.add(rot(at(M(0xD8DCE2, C(0.3, 0.3, 0.37), 0), x, -0.5, z), Math.PI / 2, 0, 0)); }
+  const l = label('55', 0.8, '#1E1E1E', '#FFFFFF'); at(l, -0.1, -0.2, 1.12); g.add(l);
+  const o = new THREE.Group(); o.add(g); at(g, 0, 0, 0, 0.95); rot(g, 0.2, -0.5, 0); return o; };
+ICONS.rotor = () => { const g = new THREE.Group();
+  const hs = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; const r = 1.85 + 0.28 * Math.cos(2 * a); const x = Math.cos(a) * r * 1.08, y = Math.sin(a) * r * 0.92; i ? hs.lineTo(x, y) : hs.moveTo(x, y); }
+  const hole = new THREE.Path(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; const r = 1.6 + 0.26 * Math.cos(2 * a); const x = Math.cos(a) * r * 1.08, y = Math.sin(a) * r * 0.92; i ? hole.lineTo(x, y) : hole.moveTo(x, y); }
+  hs.holes.push(hole); g.add(at(M(0x9AA0AA, new THREE.ExtrudeGeometry(hs, { depth: 0.5, bevelEnabled: false })), 0, 0, -0.25));
+  const tr = new THREE.Shape(); for (let i = 0; i < 3; i++) { const a0 = i * 2.094 + 1.571, a1 = a0 + 2.094; const p0 = [Math.cos(a0) * 1.25, Math.sin(a0) * 1.25], p1 = [Math.cos(a1) * 1.25, Math.sin(a1) * 1.25];
+    const am = (a0 + a1) / 2; if (!i) tr.moveTo(p0[0], p0[1]); tr.quadraticCurveTo(Math.cos(am) * 0.85, Math.sin(am) * 0.85, p1[0], p1[1]); }
+  const r = M(0xF07828, new THREE.ExtrudeGeometry(tr, { depth: 0.4, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 })); at(r, 0, 0, -0.1); g.add(r);
+  g.add(at(rot(M(0x3A3A3E, C(0.3, 0.3, 0.6)), Math.PI / 2, 0, 0), 0, 0, 0));
+  g.add(at(M(0xFFE650, S(0.18), 0.03), 0, 1.85, 0.3)); g.add(at(M(0x5A5A5E, B(0.3, 0.5, 0.3)), 0, 2.15, 0.1));
+  const o = new THREE.Group(); o.add(g); rot(g, 0.12, -0.18, 0); return o; };
+ICONS.painting = () => { const g = new THREE.Group(); g.add(at(M(0xC8963C, B(3.8, 3.0, 0.25)), 0, 0, 0)); g.add(at(M(0x5A4630, B(3.3, 2.5, 0.1), 0), 0, 0, 0.12));
+  for (const [x, y, c] of [[-1.0, 0.1, 0xC0392B], [-0.2, 0.3, 0x2E5A8C], [0.7, 0.0, 0x3E7A3A], [1.3, 0.35, 0xB4895A]]) { g.add(at(M(c, B(0.45, 0.8, 0.1), 0.02), x, y - 0.2, 0.2)); g.add(at(M(0xF0C8A0, S(0.18), 0.02), x, y + 0.35, 0.22)); }
+  const p = label('GIVE US OUR ELEVEN DAYS', 2.6, '#F0E1BE', '#1E1E1E'); at(p, 0.2, -0.85, 0.24); rot(p, 0, 0, -0.08); g.add(p);
+  const o = new THREE.Group(); o.add(g); rot(g, 0.05, -0.25, 0); return o; };

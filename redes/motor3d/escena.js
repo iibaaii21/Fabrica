@@ -709,3 +709,48 @@ ICONS.painting = () => { const g = new THREE.Group(); g.add(at(M(0xC8963C, B(3.8
   for (const [x, y, c] of [[-1.0, 0.1, 0xC0392B], [-0.2, 0.3, 0x2E5A8C], [0.7, 0.0, 0x3E7A3A], [1.3, 0.35, 0xB4895A]]) { g.add(at(M(c, B(0.45, 0.8, 0.1), 0.02), x, y - 0.2, 0.2)); g.add(at(M(0xF0C8A0, S(0.18), 0.02), x, y + 0.35, 0.22)); }
   const p = label('GIVE US OUR ELEVEN DAYS', 2.6, '#F0E1BE', '#1E1E1E'); at(p, 0.2, -0.85, 0.24); rot(p, 0, 0, -0.08); g.add(p);
   const o = new THREE.Group(); o.add(g); rot(g, 0.05, -0.25, 0); return o; };
+// ---- 01-01-2027: Gran Engaño de la Luna (1835) y Citroën 2CV
+const W3 = (g, rx = 0.15, ry = -0.35) => { const o = new THREE.Group(); o.add(g); rot(g, rx, ry, 0); return o; };
+ICONS.moon = () => { const g = new THREE.Group(); g.add(M(0xECE6C8, S(2.0)));
+  for (const [x, y, r] of [[-0.7, 0.6, 0.45], [0.6, 0.8, 0.3], [0.4, -0.6, 0.55], [-0.8, -0.7, 0.25]]) g.add(at(M(0xCDC6A5, S(r), 0.02), x, y, 1.75 - r * 0.4, 1, 1, 0.35));
+  return W3(g, 0, 0); };
+ICONS.telescope = () => { const g = new THREE.Group(); g.add(rot(at(M(0xA06E3C, C(0.35, 0.45, 3.6)), 0, 0.6, 0), 0, 0, -1.0));
+  g.add(rot(at(M(0x96D2F0, C(0.5, 0.5, 0.15)), 1.55, 1.7, 0), 0, 0, -1.0));
+  for (const [x, z] of [[-0.8, 0.5], [0.8, 0.5], [0, -0.8]]) { const l = M(0x1E1E1E, C(0.06, 0.06, 2.6), 0.02); at(l, x * 0.5, -1.2, z * 0.5); rot(l, z * 0.35, 0, -x * 0.35); g.add(l); }
+  return W3(g); };
+ICONS.batman = () => { const g = new THREE.Group(); g.add(at(M(0xAA7858, C(0.55, 0.6, 1.8)), 0, -0.4, 0)); g.add(at(M(0xF0C8A0, S(0.6)), 0, 0.9, 0));
+  for (const s of [-1, 1]) { g.add(rot(at(M(0x6E4632, B(2.2, 1.4, 0.1)), s * 1.5, 0.1, -0.2), 0, 0, s * 0.35));
+    g.add(rot(at(M(0xAA7858, C(0.01, 0.15, 0.4)), s * 0.35, 1.5, 0), 0, 0, -s * 0.4)); g.add(at(M(0x1E1E1E, S(0.08), 0), s * 0.2, 1.0, 0.55)); }
+  return W3(g, 0.05, -0.2); };
+ICONS.beaver = () => { const g = new THREE.Group(); g.add(at(M(0x965F32, S(1.0)), 0, -0.4, 0, 1, 1.3, 0.9)); g.add(at(M(0x965F32, S(0.7)), 0, 1.1, 0));
+  for (const s of [-1, 1]) { g.add(at(M(0x965F32, S(0.2)), s * 0.5, 1.7, 0)); g.add(at(M(0x1E1E1E, S(0.08), 0), s * 0.25, 1.25, 0.62)); }
+  g.add(at(M(0xFFFFFF, B(0.3, 0.3, 0.1)), 0, 0.75, 0.65)); return W3(g); };
+ICONS.unicorn = () => { const g = new THREE.Group(); const bl = 0x5A96E6; g.add(at(M(bl, S(1.2)), 0, 0, 0, 1.6, 0.8, 0.8));
+  for (const [x, z] of [[-1.2, 0.4], [-1.2, -0.4], [1.0, 0.4], [1.0, -0.4]]) g.add(at(M(bl, C(0.15, 0.15, 1.4)), x, -1.2, z));
+  g.add(rot(at(M(bl, C(0.35, 0.45, 1.2)), 1.7, 0.8, 0), 0, 0, -0.6)); g.add(at(M(bl, S(0.5)), 2.2, 1.5, 0, 1.4, 1, 1));
+  g.add(rot(at(M(0xFAD23C, C(0.01, 0.15, 1.0)), 2.2, 2.3, 0), 0, 0, -0.3)); return W3(g, 0.1, -0.5); };
+ICONS.eggs = () => { const g = new THREE.Group(); g.add(at(M(0xBE8C46, C(1.9, 1.6, 1.3)), 0, -0.6, 0));
+  g.add(rot(at(M(0xBE8C46, new THREE.TorusGeometry(1.6, 0.1, 8, 30, Math.PI)), 0, 0, 0), 0, 0.3, 0));
+  for (const [x, z] of [[-0.9, 0.5], [0, 0.8], [0.9, 0.4], [-0.4, -0.3], [0.5, -0.4]]) g.add(at(M(0xFAF0DC, S(0.35)), x, 0.25, z, 1, 1.35, 1));
+  return W3(g, 0.35, -0.3); };
+ICONS.cv2 = () => { const g = new THREE.Group(); const gy = 0x78AAC8;
+  g.add(at(M(gy, B(4.6, 0.7, 2.0)), 0, -0.2, 0)); g.add(at(M(gy, S(1.4)), 0.1, 0.45, 0, 1.5, 0.75, 0.75));
+  g.add(at(M(0xAAD2F0, B(1.8, 0.5, 2.06), 0.02), 0.1, 0.6, 0));
+  for (const z of [-0.7, 0.7]) g.add(at(M(0xFFF096, S(0.22)), -2.1, 0.35, z));
+  for (const [x, z] of [[-1.5, 1.0], [-1.5, -1.0], [1.5, 1.0], [1.5, -1.0]]) { g.add(rot(at(M(0x202020, C(0.55, 0.55, 0.35)), x, -0.6, z), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xDCDCE2, C(0.28, 0.28, 0.37), 0), x, -0.6, z), Math.PI / 2, 0, 0)); }
+  return W3(g, 0.2, -0.55); };
+ICONS.hat = () => { const g = new THREE.Group(); g.add(at(M(0x3C373C, C(2.0, 2.0, 0.15)), 0, -0.8, 0)); g.add(at(M(0x3C373C, C(1.1, 1.15, 1.9)), 0, 0.2, 0));
+  g.add(at(M(0xBE2828, C(1.17, 1.17, 0.35), 0.02), 0, -0.45, 0)); return W3(g, 0.3, 0); };
+ICONS.umbrella = () => { const g = new THREE.Group(); g.add(at(M(0xC83232, new THREE.SphereGeometry(2.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2)), 0, 0.5, 0, 1, 0.55, 1));
+  g.add(at(M(0x1E1E1E, C(0.06, 0.06, 1.4), 0.02), 0, -0.2, 0)); g.add(at(M(0x78AAC8, B(2.6, 0.5, 1.4)), 0, -1.0, 0));
+  for (const [x, z] of [[-0.9, 0.75], [-0.9, -0.75], [0.9, 0.75], [0.9, -0.75]]) g.add(rot(at(M(0x202020, C(0.35, 0.35, 0.25)), x, -1.3, z), Math.PI / 2, 0, 0));
+  return W3(g, 0.2, -0.4); };
+ICONS.barrel = () => { const g = new THREE.Group(); g.add(M(0xAA6E3C, S(1.5), 0.035)); g.children[0].scale.set(1, 1.3, 1);
+  for (const y of [-0.9, 0.9]) g.add(at(M(0x5A5A60, C(1.32, 1.32, 0.18), 0.02), 0, y, 0)); return W3(g, 0.2, 0); };
+ICONS.barn = () => { const g = new THREE.Group(); g.add(at(M(0xB43228, B(3.2, 2.2, 2.4)), 0, -0.6, 0));
+  const rf = new THREE.Shape([[-1.8, 0], [1.8, 0], [0, 1.4]].map(([x, y]) => new THREE.Vector2(x, y)));
+  g.add(at(M(0x8C2820, new THREE.ExtrudeGeometry(rf, { depth: 2.5, bevelEnabled: false })), 0, 0.5, -1.25));
+  g.add(at(M(0x78231E, B(1.3, 1.6, 0.1)), 0, -0.9, 1.22)); return W3(g, 0.15, -0.45); };
+ICONS.nosign = () => { const g = new THREE.Group(); g.add(rot(M(0xDC2828, new THREE.TorusGeometry(1.6, 0.3, 12, 40)), 0, 0, 0));
+  g.add(at(rot(M(0xDC2828, B(3.0, 0.45, 0.4)), 0, 0, -0.785), 0, 0, 0)); g.add(at(M(0xFFFFFF, C(1.35, 1.35, 0.1), 0.01), 0, 0, -0.1)); g.children[2].rotation.x = Math.PI / 2;
+  return W3(g, 0, -0.2); };

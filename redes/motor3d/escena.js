@@ -754,3 +754,32 @@ ICONS.barn = () => { const g = new THREE.Group(); g.add(at(M(0xB43228, B(3.2, 2.
 ICONS.nosign = () => { const g = new THREE.Group(); g.add(rot(M(0xDC2828, new THREE.TorusGeometry(1.6, 0.3, 12, 40)), 0, 0, 0));
   g.add(at(rot(M(0xDC2828, B(3.0, 0.45, 0.4)), 0, 0, -0.785), 0, 0, 0)); g.add(at(M(0xFFFFFF, C(1.35, 1.35, 0.1), 0.01), 0, 0, -0.1)); g.children[2].rotation.x = Math.PI / 2;
   return W3(g, 0, -0.2); };
+// --- Tucker 48 y Frank Hayes (02-01-2027)
+ICONS.tucker = () => { const g = new THREE.Group(); const mr = 0x8C1E2D;
+  g.add(at(M(mr, S(1.0)), 0, -0.15, 0, 2.5, 0.55, 1.05)); g.add(at(M(mr, S(1.0)), 0.35, 0.35, 0, 1.35, 0.55, 0.85));
+  g.add(at(M(0xAAD2F0, S(1.0), 0.02), 0.3, 0.42, 0, 1.2, 0.42, 0.88));
+  g.add(at(M(0xDCDCE2, B(0.15, 0.35, 1.5), 0.02), -2.45, -0.3, 0));
+  for (const z of [-0.6, 0, 0.6]) g.add(at(M(0xFFF096, S(z === 0 ? 0.26 : 0.22)), -2.35, z === 0 ? 0.05 : -0.05, z));
+  for (const [x, z] of [[-1.5, 0.95], [-1.5, -0.95], [1.5, 0.95], [1.5, -0.95]]) { g.add(rot(at(M(0x202020, C(0.5, 0.5, 0.3)), x, -0.55, z), Math.PI / 2, 0, 0)); g.add(rot(at(M(0xF2F2F2, C(0.3, 0.3, 0.32), 0), x, -0.55, z), Math.PI / 2, 0, 0)); }
+  return W3(g, 0.2, -0.55); };
+const horseBody = (rider) => { const g = new THREE.Group(); const br = 0x8A5A32, dk = 0x3C2414;
+  g.add(at(M(br, S(1.0)), 0, 0, 0, 1.7, 0.75, 0.7));
+  g.add(rot(at(M(br, C(0.35, 0.5, 1.5)), -1.5, 0.75, 0), 0, 0, 0.7));
+  g.add(rot(at(M(br, B(1.1, 0.5, 0.5)), -2.2, 1.35, 0), 0, 0, 0.35));
+  for (const z of [0.15, -0.15]) g.add(rot(at(M(br, new THREE.ConeGeometry(0.1, 0.35, 8)), -1.95, 1.75, z), 0, 0, 0.2));
+  for (const z of [0.24, -0.24]) g.add(at(M(0x141414, S(0.07), 0), -2.1, 1.5, z));
+  g.add(rot(at(M(dk, B(1.2, 0.2, 0.25)), -1.3, 1.2, 0), 0, 0, 0.75));
+  g.add(rot(at(M(dk, C(0.08, 0.25, 1.3)), 1.9, 0.0, 0), 0, 0, -0.9));
+  for (const [x, z] of [[-1.0, 0.3], [-1.0, -0.3], [1.0, 0.3], [1.0, -0.3]]) g.add(at(M(br, C(0.16, 0.13, 1.5)), x, -1.1, z));
+  for (const [x, z] of [[-1.0, 0.3], [-1.0, -0.3], [1.0, 0.3], [1.0, -0.3]]) g.add(at(M(dk, C(0.17, 0.17, 0.15)), x, -1.9, z));
+  if (rider) { const sk = 0xFAD2A0, si = 0x2A9D4A, ye = 0xF0C828;
+    g.add(at(M(si, S(0.5)), -0.1, 0.95, 0, 1.1, 0.9, 0.8)); g.add(at(M(sk, S(0.33)), -0.55, 1.6, 0));
+    g.add(at(M(ye, S(0.35)), -0.5, 1.75, 0, 1, 0.6, 1)); g.add(at(M(ye, B(0.4, 0.06, 0.4)), -0.85, 1.65, 0));
+    for (const z of [0.38, -0.38]) { g.add(rot(at(M(si, C(0.12, 0.12, 0.8)), -0.5, 0.8, z), 0, 0, 0.9)); g.add(rot(at(M(0xF2F2F2, C(0.13, 0.11, 0.8)), 0.1, 0.35, z), 0, 0, -0.5)); }
+    for (const z of [0.15, -0.15]) g.add(at(M(0x141414, S(0.05), 0), -0.85, 1.6, z + (z > 0 ? 0.12 : -0.12))); }
+  const o = new THREE.Group(); o.add(g); at(g, 0.2, 0.3, 0); rot(g, 0.1, -0.5, 0); return o; };
+ICONS.horse = () => horseBody(false); ICONS.jockey = () => horseBody(true);
+ICONS.heart = () => { const g = new THREE.Group(); const rd = 0xD8262E;
+  for (const x of [-0.65, 0.65]) g.add(at(M(rd, S(1.0)), x, 0.45, 0, 1, 1, 0.7));
+  g.add(rot(at(M(rd, new THREE.ConeGeometry(1.55, 2.2, 32)), 0, -0.85, 0, 1, 1, 0.45), Math.PI, 0, 0));
+  g.add(at(M(0xFFFFFF, S(0.22), 0), -0.7, 0.85, 0.6, 1, 1, 0.5)); return W3(g, 0.1, -0.3); };
